@@ -8,7 +8,7 @@ type ProfileKey = (typeof PROFILE_KEYS)[number];
 const APP_NAME = "Vezzo" as const;
 const APP_SLUG = "vezzo" as const;
 const APP_SCHEMA = "vezzo" as const;
-const APP_VERSION = "1.2.0" as const;
+const APP_VERSION = "1.3.1" as const;
 const APP_IDENTIFIER = "com.itbuilder.vezzo" as const;
 
 const APP_CONFIG = {
@@ -39,6 +39,16 @@ const withOptionalWifi: ConfigPlugin = (config) =>
     return mod;
   });
 
+// Live Updates (Android 16 QPR2+): permissão normal exigida para a notificação ser promovida (Now Bar da Samsung).
+const withPromotedNotifications: ConfigPlugin = (config) =>
+  withAndroidManifest(config, (mod) => {
+    const manifest = mod.modResults.manifest;
+    const permissions = (manifest["uses-permission"] ??= []);
+    const name = "android.permission.POST_PROMOTED_NOTIFICATIONS";
+    if (!permissions.some((p) => p.$["android:name"] === name)) permissions.push({ $: { "android:name": name } });
+    return mod;
+  });
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   if (!logged) {
     console.log(`🔥 Build app with environment => ${APP_CONFIG.ambient}`);
@@ -47,71 +57,82 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   const { name, slug, scheme, icon, ios, android, origin } = getDynamicConfig();
 
-  return withOptionalWifi({
-    ...config,
-    name,
-    slug,
-    scheme,
-    icon,
-    version: APP_CONFIG.version,
-    orientation: "default",
-    userInterfaceStyle: "automatic",
-    ios,
-    android,
-    web: {
-      output: "server",
-      favicon: "./assets/images/favicon.png",
-    },
-    plugins: [
-      "expo-secure-store",
-      "expo-localization",
-      "expo-web-browser",
-      [
-        "expo-router",
-        {
-          origin,
-        },
-      ],
-      [
-        "expo-splash-screen",
-        {
-          image: "./assets/images/splash-icon.png",
-          backgroundColor: "#BADC4E",
-          dark: {
-            image: "./assets/images/splash-icon-dark.png",
-            backgroundColor: "#000000",
+  return withPromotedNotifications(
+    withOptionalWifi({
+      ...config,
+      name,
+      slug,
+      scheme,
+      icon,
+      version: APP_CONFIG.version,
+      orientation: "default",
+      userInterfaceStyle: "automatic",
+      ios,
+      android,
+      web: {
+        output: "server",
+        favicon: "./assets/images/favicon.png",
+      },
+      plugins: [
+        "expo-secure-store",
+        "expo-localization",
+        "expo-web-browser",
+        [
+          "expo-router",
+          {
+            origin,
           },
-          imageWidth: 228,
-        },
+        ],
+        [
+          "expo-splash-screen",
+          {
+            image: "./assets/images/splash-icon.png",
+            backgroundColor: "#BADC4E",
+            dark: {
+              image: "./assets/images/splash-icon-dark.png",
+              backgroundColor: "#000000",
+            },
+            imageWidth: 228,
+          },
+        ],
+        [
+          "expo-notifications",
+          {
+            color: "#b9d94c",
+          },
+        ],
+        [
+          "expo-build-properties",
+          {
+            android: {
+              enableMinifyInReleaseBuilds: true,
+              enableShrinkResourcesInReleaseBuilds: true,
+            },
+          },
+        ],
       ],
-      [
-        "expo-notifications",
-        {
-          color: "#b9d94c",
+      experiments: {
+        typedRoutes: true,
+        reactCompiler: true,
+      },
+      extra: {
+        router: {
+          asyncRoutes: {
+            web: true,
+          },
         },
-      ],
-    ],
-    experiments: {
-      typedRoutes: true,
-      reactCompiler: true,
-    },
-    extra: {
-      router: {
-        asyncRoutes: {
-          web: true,
+        eas: {
+          projectId: "f41d4ba9-b62c-43f7-8e69-5368439dc475",
         },
       },
-      eas: {
-        projectId: "f41d4ba9-b62c-43f7-8e69-5368439dc475",
+      updates: {
+        url: "https://u.expo.dev/f41d4ba9-b62c-43f7-8e69-5368439dc475",
       },
-    },
-    updates: {
-      url: "https://u.expo.dev/f41d4ba9-b62c-43f7-8e69-5368439dc475",
-    },
-    runtimeVersion: {
-      policy: "appVersion",
-    },
-  });
+      runtimeVersion: {
+        policy: "appVersion",
+      },
+    }),
+  );
 };
 
 function getDynamicConfig() {

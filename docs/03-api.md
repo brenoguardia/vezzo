@@ -14,7 +14,14 @@ Erro padrão: `{ "error": { "code": "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_F
 | GET | `/v1/habits` | hábitos ativos (`?includeArchived=true` inclui os arquivados) |
 | POST | `/v1/habits` | cria hábito |
 | PATCH | `/v1/habits/:id` | edita; `{ "archived": false }` desarquiva (volta ao fim dos ativos) |
-| DELETE | `/v1/habits/:id` | arquiva (`?hard=true` exclui) |
+| DELETE | `/v1/habits/:id` | arquiva (`?hard=true` exclui de vez o hábito, os logs e as anotações; o app usa em Editar e em Arquivados, sempre com confirmação) |
+| POST | `/v1/habits/bulk-delete` | corpo `{ "ids": [1 a 100 ids] }`; exclui de vez os hábitos, logs e anotações do usuário e responde `{ "deleted": [ids] }`. Ids de outros usuários ou inexistentes são ignorados em silêncio (não vazam existência) |
+| GET | `/v1/habits/:id/notes?cursor=&limit=` | anotações do hábito, da mais recente à mais antiga; `cursor` é quantas já foram lidas e a resposta traz `nextCursor` (`null` no fim) |
+| POST | `/v1/habits/:id/notes` | cria anotação `{ date, text }` (201); `date` é o dia local a que ela se refere |
+| PATCH | `/v1/habits/:id/notes/:noteId` | edita `date` e/ou `text` |
+| DELETE | `/v1/habits/:id/notes/:noteId` | exclui a anotação |
+| GET | `/v1/habits/:id/reward` | progresso do presente por meta: `state` (`ACTIVE`, `ACHIEVED`, `CLAIMED`), sequência atual, dias que faltam, percentual, melhor sequência e tentativas |
+| POST | `/v1/habits/:id/reward/claim` | resgata o presente quando a meta foi cumprida |
 | GET | `/v1/logs?from=YYYY-MM-DD&to=YYYY-MM-DD` | logs do período |
 | PUT | `/v1/logs` | upsert de log (idempotente por `clientId`) |
 | POST | `/v1/logs/batch` | envia fila offline (até 200 itens) |
@@ -51,6 +58,7 @@ export const habitInput = z.object({
   goalValue: z.number().positive(),
   goalUnit,
   days: z.array(z.number().int().min(0).max(6)).min(1),
+  intervalDays: z.number().int().min(2).max(60).nullish(), // "a cada N dias"; null remove
   reminders: z.array(hhmm).max(5).default([]),
   quickActions: z.boolean().default(true),
 });
@@ -81,7 +89,7 @@ export const resetPasswordInput = z.object({ password: passwordRule, confirm: z.
 `isSingleEmoji`: usar `Intl.Segmenter` (1 grafema) combinado com `/\p{Extended_Pictographic}/u`.
 
 ## Lógica de estatísticas (pura, em `src/shared/stats.ts`, com testes)
-- `scheduled(habit, date)`: `habit.days` contém o dia da semana de `date` e `date >= createdAt`.
+- `scheduled(habit, date, statuses?)`: `habit.days` contém o dia da semana de `date` e `date >= createdAt`. Com `intervalDays` (`src/shared/frequency.ts`), depende dos registros do hábito: o dia vence em último feito/pulado + N (sem registro, na criação) e segue agendado, como atraso, até ser feito ou pulado. Dia com registro conta como agendado, então fazer antes do prazo cumpre o dia e reinicia o ciclo a partir dele. O limite de 60 dias garante que o último feito cabe na janela de 90 dias que o cliente guarda; o servidor usa todos os registros.
 - `dayCompletion(date)`: `feitos / agendados` (ignora `SKIPPED` no denominador). Anel da home: `feitos/agendados` do dia.
 - `weekCompletion`: média ponderada por hábitos agendados na semana (segunda a domingo), contando só os dias até hoje: dias que ainda não chegaram não entram no denominador. Exibida como "78%" com variação vs semana anterior, medida no mesmo trecho (segunda até o mesmo dia da semana). Mês e ano seguem a mesma regra (dias futuros ficam de fora).
 - Dia cumprido: `agendados > 0` e todos concluídos. Dia sem hábitos agendados não quebra nem soma.

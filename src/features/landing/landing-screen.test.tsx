@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { i18n } from "@/i18n";
 import { STORE_LINKS } from "@/shared/landing";
@@ -62,7 +62,9 @@ describe("LandingScreen", () => {
     expect(screen.getByRole("radio", { name: "Cor de destaque 3" }).props.accessibilityState).toMatchObject({
       selected: true,
     });
-    useThemeStore.getState().setAccent(DEFAULT_ACCENT);
+    await act(async () => {
+      useThemeStore.getState().setAccent(DEFAULT_ACCENT);
+    });
   });
 
   it("lembrete: concluir, adiar e pular mostram o resultado; tocar de novo desfaz", async () => {
@@ -116,7 +118,7 @@ describe("LandingScreen", () => {
   it("apresenta o presente por meta e as anotações como funções", async () => {
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: "Dê a si mesmo um presente" })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Seu histórico, em linha do tempo" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Suas anotações, em linha do tempo" })).toBeTruthy();
   });
 
   it("presente: concluir o dia avança, perder um dia recomeça e cumprir permite resgatar", async () => {
@@ -176,7 +178,121 @@ describe("LandingScreen", () => {
     await render(<LandingScreen />);
     await fireEvent.press(screen.getByRole("radio", { name: "Claro" }));
     expect(useThemeStore.getState().mode).toBe("light");
-    useThemeStore.getState().setMode("system");
+    await act(async () => {
+      useThemeStore.getState().setMode("system");
+    });
+  });
+
+  it("histórico: marcar e desmarcar dias muda a pontuação e a melhor sequência", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("history-score").props.children).toBe("80%");
+    expect(screen.getByTestId("history-best").props.children).toBe(6);
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Dia 4 do mês" })); // preenche o buraco
+    expect(screen.getByTestId("history-best").props.children).toBe(9);
+    expect(screen.getByTestId("history-score").props.children).toBe("84%");
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Dia 4 do mês" }));
+    expect(screen.getByTestId("history-score").props.children).toBe("80%");
+    // Dias que ainda não aconteceram não podem ser marcados.
+    expect(screen.getByRole("checkbox", { name: "Dia 28 do mês" }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("a cada N dias: o prazo recomeça a partir do último feito, e o atraso aparece", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("interval-status").props.children).toBe("Vence hoje");
+    await fireEvent.press(screen.getByRole("button", { name: "Feito hoje" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Próximo em 3 dias");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Feito hoje" })); // antes do prazo
+    expect(screen.getByTestId("interval-status").props.children).toBe("Próximo em 3 dias");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Vence hoje");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Atrasado há 1 dia");
+  });
+
+  it("timer: começa, pausa, retoma e registra os minutos ao zerar", async () => {
+    jest.useFakeTimers();
+    await render(<LandingScreen />);
+    const timer = within(screen.getByTestId("timer-demo"));
+    expect(screen.getByTestId("timer-clock").props.children).toBe("25:00");
+    await fireEvent.press(timer.getByRole("button", { name: "Começar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("24:00");
+    await fireEvent.press(timer.getByRole("button", { name: "Pausar" }));
+    expect(timer.getByRole("button", { name: "Retomar" })).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("24:00");
+    await fireEvent.press(timer.getByRole("button", { name: "Retomar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("00:00");
+    expect(screen.getByText("25 min registrados no hábito")).toBeTruthy();
+    await fireEvent.press(timer.getByRole("button", { name: "Recomeçar" }));
+    expect(screen.getByTestId("timer-clock").props.children).toBe("25:00");
+    jest.useRealTimers();
+  });
+
+  it("apresenta o timer ao vivo e a exclusão em lote como funções", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByRole("header", { name: "Seu timer fora do app" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Limpe vários hábitos de uma vez" })).toBeTruthy();
+  });
+
+  it("timer ao vivo: o cartão conta, avança a barra, pausa e recomeça", async () => {
+    jest.useFakeTimers();
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("live-clock").props.children).toBe("10:00");
+    const live = within(screen.getByTestId("live-demo"));
+    await fireEvent.press(live.getByRole("button", { name: "Começar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+    expect(screen.getByTestId("live-clock").props.children).toBe("09:00");
+    expect(screen.getByTestId("live-bar").props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ width: "10%" })]),
+    );
+    await fireEvent.press(live.getByRole("button", { name: "Pausar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId("live-clock").props.children).toBe("09:00");
+    await fireEvent.press(live.getByRole("button", { name: "Recomeçar" }));
+    expect(screen.getByTestId("live-clock").props.children).toBe("10:00");
+    jest.useRealTimers();
+  });
+
+  it("exclusão em lote: selecionar, marcar, confirmar e restaurar", async () => {
+    await render(<LandingScreen />);
+    const bulk = within(screen.getByTestId("bulk-demo"));
+    expect(bulk.queryByRole("checkbox", { name: "Selecionar Ler" })).toBeNull();
+    await fireEvent.press(bulk.getByRole("button", { name: "Selecionar" }));
+    expect(screen.getByTestId("bulk-count").props.children).toBe("0 selecionados");
+    expect(bulk.getByRole("button", { name: "Excluir (0)" }).props.accessibilityState).toMatchObject({
+      disabled: true,
+    });
+    await fireEvent.press(bulk.getByRole("checkbox", { name: "Selecionar Ler" }));
+    expect(screen.getByTestId("bulk-count").props.children).toBe("1 selecionado");
+    await fireEvent.press(bulk.getByRole("button", { name: "Selecionar tudo" }));
+    expect(screen.getByTestId("bulk-count").props.children).toBe("4 selecionados");
+    expect(bulk.getByRole("button", { name: "Limpar seleção" })).toBeTruthy();
+    await fireEvent.press(bulk.getByRole("checkbox", { name: "Selecionar Ler" })); // desmarca
+    await fireEvent.press(bulk.getByRole("button", { name: "Excluir (3)" }));
+    expect(bulk.getByText("Excluir 3 hábitos?")).toBeTruthy();
+    await fireEvent.press(bulk.getByRole("button", { name: "Manter" }));
+    expect(bulk.getByRole("button", { name: "Excluir (3)" })).toBeTruthy();
+    await fireEvent.press(bulk.getByRole("button", { name: "Excluir (3)" }));
+    await fireEvent.press(bulk.getByRole("button", { name: "Excluir" }));
+    expect(bulk.queryByText("Beber água")).toBeNull();
+    expect(bulk.getByText("Ler")).toBeTruthy(); // o que ficou
+    await fireEvent.press(bulk.getByRole("button", { name: "Restaurar exemplos" }));
+    expect(bulk.getByText("Beber água")).toBeTruthy();
   });
 
   it("o botão de idioma alterna pt-BR e en", async () => {

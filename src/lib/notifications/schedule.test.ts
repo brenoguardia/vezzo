@@ -117,3 +117,29 @@ describe("adiamentos", () => {
     });
   });
 });
+
+describe("planReminders · a cada N dias", () => {
+  const every3 = (over: Partial<HabitDto> = {}) =>
+    habit("w", { days: [0, 1, 2, 3, 4, 5, 6], intervalDays: 3, createdAt: "2026-11-01T12:00:00.000Z", ...over });
+  const statuses = (entries: Record<string, "DONE" | "SKIPPED">) => () => new Map(Object.entries(entries));
+
+  it("agenda um disparo único no próximo vencimento, não um semanal", () => {
+    const plans = planReminders([every3()], { ...NOW, timeZone: "UTC" }, undefined, statuses({ "2026-11-10": "DONE" }));
+    expect(plans).toHaveLength(1);
+    expect(plans[0]).toMatchObject({ date: "2026-11-13", hour: 8, minute: 0 });
+  });
+
+  it("atrasado, avisa hoje se o horário ainda não passou, senão amanhã", () => {
+    const late = statuses({ "2026-11-01": "DONE" });
+    const before = planReminders([every3({ reminders: ["18:00"] })], { ...NOW, timeZone: "UTC" }, undefined, late);
+    expect(before[0]?.date).toBe("2026-11-11");
+    const after = planReminders([every3({ reminders: ["08:00"] })], { ...NOW, timeZone: "UTC" }, undefined, late);
+    expect(after[0]?.date).toBe("2026-11-12");
+  });
+
+  it("minutesUntil de disparo único conta dias até a data", () => {
+    expect(minutesUntil({ day: 0, hour: 8, minute: 0, date: "2026-11-13" }, "2026-11-11", 12 * 60)).toBe(
+      2 * 1440 + 8 * 60 - 12 * 60,
+    );
+  });
+});

@@ -7,13 +7,18 @@ import { useTheme } from "@/lib/useTheme";
 import { STORE_LINKS } from "@/shared/landing";
 import { LEGAL_CONFIG } from "@/shared/legal/config";
 import { fontFamily, layout } from "@/shared/tokens";
+import { BulkDemo } from "./BulkDemo";
 import { CreateDemo } from "./CreateDemo";
+import { HistoryDemo } from "./HistoryDemo";
+import { IntervalDemo } from "./IntervalDemo";
+import { LiveDemo } from "./LiveDemo";
 import { NotesDemo } from "./NotesDemo";
 import { ReminderDemo } from "./ReminderDemo";
 import { RewardDemo } from "./RewardDemo";
 import { StoreBadge } from "./StoreBadge";
 import { StreakDemo } from "./StreakDemo";
 import { ThemeDemo } from "./ThemeDemo";
+import { TimerDemo } from "./TimerDemo";
 import { TodayDemo } from "./TodayDemo";
 
 export const MAX_WIDTH = 1120;
@@ -105,10 +110,20 @@ function RowVisual({ row, copy }: { row: LandingRow; copy: LandingCopy }) {
       return <ReminderDemo copy={copy.reminder} />;
     case "create":
       return <CreateDemo copy={copy.create} days={copy.days} />;
+    case "interval":
+      return <IntervalDemo copy={copy.intervalDemo} />;
+    case "timer":
+      return <TimerDemo copy={copy.timerDemo} />;
+    case "live":
+      return <LiveDemo copy={copy.liveDemo} />;
+    case "history":
+      return <HistoryDemo copy={copy.historyDemo} days={copy.days} />;
     case "reward":
       return <RewardDemo copy={copy.reward} />;
     case "notes":
       return <NotesDemo copy={copy.notes} />;
+    case "bulk":
+      return <BulkDemo copy={copy.bulkDemo} />;
     case "streak":
       return <StreakDemo copy={copy.streakDemo} days={copy.days} />;
     case "theme":

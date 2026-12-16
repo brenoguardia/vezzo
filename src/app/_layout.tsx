@@ -7,16 +7,18 @@ import {
   useFonts,
 } from "@expo-google-fonts/manrope";
 import { Roboto_500Medium } from "@expo-google-fonts/roboto";
-import { Stack, useSegments } from "expo-router";
+import { useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+import { GatedStack } from "@/auth/GatedStack";
 import { resolveGate, SPLASH_MAX_MS, shouldHideSplash } from "@/auth/guard";
 import { useGateInputs } from "@/auth/useGateInputs";
 import { AppShellSkeleton, Button, Text, ToastHost } from "@/components/ui";
 import { clearHabitData } from "@/features/habits/hydrate";
+import { useTimerRuntime } from "@/features/habits/timer/useTimerRuntime";
 import { useHabitsSync } from "@/features/habits/useHabitsSync";
 import { useNotificationRuntime } from "@/features/habits/useNotificationRuntime";
 import { useT } from "@/i18n/useT";
@@ -64,6 +66,7 @@ function RootLayout() {
   const timezone = useProfileStore((s) => s.profile?.timezone ?? DEFAULT_TIMEZONE);
   useHabitsSync(gate === "tabs", timezone);
   useNotificationRuntime(gate === "tabs");
+  useTimerRuntime(gate === "tabs");
 
   // A splash nativa fica até fontes, sessão e perfil resolverem o gate (sem tela de loading no meio).
   // O limite evita prender o usuário sem rede: depois dele cai no skeleton/erro de sempre.
@@ -96,24 +99,7 @@ function RootLayout() {
           <Button label={t("common.retry")} onPress={() => userId && void loadProfile(userId)} />
         </View>
       ) : (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.bg } }}>
-          <Stack.Protected guard={gate === "auth"}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          <Stack.Protected guard={gate === "onboarding"}>
-            <Stack.Screen name="(onboarding)" />
-          </Stack.Protected>
-          <Stack.Protected guard={gate === "tabs"}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="habit" />
-            <Stack.Screen name="streak" />
-            <Stack.Screen name="(settings)" />
-          </Stack.Protected>
-          {/* Recuperação de senha é acessível com ou sem sessão (Perfil → Redefinir senha e deep link). */}
-          <Stack.Screen name="(recovery)" />
-          {/* Termos de Uso e Política de Privacidade: públicos, links no cadastro e no Perfil. */}
-          <Stack.Screen name="(legal)" />
-        </Stack>
+        <GatedStack gate={gate} backgroundColor={theme.bg} />
       )}
       <ToastHost />
     </KeyboardProvider>

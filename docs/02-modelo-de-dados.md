@@ -57,6 +57,7 @@ model Habit {
   goalValue  Float
   goalUnit   GoalUnit
   days       Int[]                       // dias da semana agendados
+  intervalDays Int?                      // "a cada N dias" (2 a 60); quando presente, days vale [0..6] e é ignorado
   reminders  String[]                    // "HH:mm" no fuso do usuário
   quickActions Boolean @default(true)    // mostra ações rápidas na notificação
   order      Int      @default(0)
@@ -64,6 +65,14 @@ model Habit {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   logs       HabitLog[]
+  notes      HabitNote[]
+
+  // Presente por meta (sequência sem falhas). O progresso é derivado dos logs; só o resgate é gravado.
+  rewardTitle     String?
+  rewardEmoji     String?
+  rewardDays      Int?                   // 1 a 730
+  rewardStartDate String?                // "YYYY-MM-DD" local em que o desafio começou
+  rewardClaimedAt DateTime?
   @@index([userId, archivedAt])
 }
 
@@ -78,9 +87,22 @@ model HabitLog {
   source    LogSource @default(APP)
   completedAt DateTime?
   clientId  String?                      // idempotência da fila offline
+  appliedClientIds String[]              // últimos clientIds aplicados (máx. 50): reenvios da fila são ignorados
   updatedAt DateTime @updatedAt
   @@unique([habitId, date])
   @@index([userId, date])
+}
+model HabitNote {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  habitId   String   @db.ObjectId
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  userId    String
+  date      String                       // dia local (YYYY-MM-DD) a que a anotação se refere, não a hora em que foi escrita
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([habitId, date, createdAt])
+  @@index([userId])
 }
 enum LogStatus { PENDING DONE SKIPPED }
 enum LogSource { APP NOTIFICATION }
@@ -98,7 +120,7 @@ model PushToken {
 ## Regras
 - `HabitLog` é único por `(habitId, date)`. Escrita é upsert.
 - `status = DONE` quando `value >= goalValue` (ou `BOOLEAN` marcado). `SKIPPED` não quebra a sequência e não conta na meta do dia.
-- Arquivar hábito (`archivedAt`) preserva histórico. Exclusão definitiva apaga logs em cascata.
+- Arquivar hábito (`archivedAt`) preserva histórico. Exclusão definitiva (`DELETE /v1/habits/:id?hard=true` ou `POST /v1/habits/bulk-delete`) apaga o hábito, os logs e as anotações; na exclusão em lote, ids de outros usuários são ignorados.
 - `userId` em todas as queries vem da sessão, nunca do corpo da requisição.
 
 ## Seed (`prisma/seed.ts`)

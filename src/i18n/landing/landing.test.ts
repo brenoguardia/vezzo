@@ -22,7 +22,21 @@ describe("textos da landing", () => {
     expect(en.reward.gifts).toHaveLength(pt.reward.gifts.length);
     expect(en.reward.durations).toEqual(pt.reward.durations);
     expect(en.notes.seed).toHaveLength(pt.notes.seed.length);
+    expect(en.bulkDemo.habits).toHaveLength(pt.bulkDemo.habits.length);
     expect(en.days.full).toHaveLength(7);
+    expect(pt.rows.map((r) => r.id)).toEqual([
+      "reminders",
+      "create",
+      "interval",
+      "timer",
+      "live",
+      "reward",
+      "streak",
+      "history",
+      "notes",
+      "bulk",
+      "theme",
+    ]);
     expect(pt.days.full).toHaveLength(7);
   });
 
@@ -52,6 +66,17 @@ describe("textos da landing", () => {
       expect(copy.reward.daysLeft).toContain("{n}");
       expect(copy.reward.restarted).toContain("{n}");
       expect(copy.reward.doneSub).toContain("{gift}");
+      expect(copy.historyDemo.dayLabel).toContain("{n}");
+      expect(copy.intervalDemo.every).toContain("{n}");
+      expect(copy.intervalDemo.dueIn).toContain("{n}");
+      expect(copy.intervalDemo.late).toContain("{n}");
+      expect(copy.timerDemo.logged).toContain("{n}");
+      expect(copy.bulkDemo.deleteSelected).toContain("{count}");
+      expect(copy.bulkDemo.rowLabel).toContain("{name}");
+      for (const plural of [copy.bulkDemo.selectedCount, copy.bulkDemo.confirmTitle, copy.bulkDemo.deleted]) {
+        expect(plural.one).toContain("{count}");
+        expect(plural.other).toContain("{count}");
+      }
     }
   });
 });

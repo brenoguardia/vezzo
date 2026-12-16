@@ -20,6 +20,8 @@ import { currentStreak } from "@/shared/stats";
 import { layout } from "@/shared/tokens";
 import { useHabitsStore } from "@/store/habits";
 import { useProfileStore } from "@/store/profile";
+import { useTimerStore } from "@/store/timer";
+import { habitGoalLine } from "./subtitle";
 
 /** Detalhe do hábito (docs/05, tela 7): progresso do dia, adição rápida, 4 semanas, sequência e lembretes. */
 export function HabitDetailView({ id }: { id: string | undefined }) {
@@ -32,6 +34,7 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
   const habit = useHabitsStore((s) => s.habits.find((h) => h.id === id));
   const logs = useHabitsStore((s) => s.logs);
   const hydrating = useHydrating();
+  const timerRunning = useTimerStore((s) => s.active?.habitId === id);
   const { addValue, toggleDone, skip } = useHabitsStore.getState();
 
   const { progress, error: rewardError, claiming, claim } = useRewardProgress(habit, today);
@@ -68,7 +71,7 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
             {habit.name}
           </Text>
           <Text variant="caption" tone="mute">
-            {numeric ? formatGoal(habit.goalValue, unit, locale) : t("onboarding.daily")}
+            {habitGoalLine(habit, locale)}
           </Text>
         </View>
         <Pressable
@@ -124,6 +127,13 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
             style={styles.flex}
           />
         </View>
+        {unit === "MINUTES" ? (
+          <Button
+            label={timerRunning ? t("timer.running") : t("timer.start")}
+            variant="secondary"
+            onPress={() => router.push({ pathname: "/habit/[id]/timer", params: { id: habit.id } })}
+          />
+        ) : null}
       </Card>
 
       {habit.reward ? (
@@ -159,6 +169,24 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
         ))}
       </View>
 
+      <Card
+        radius={20}
+        padding={16}
+        onPress={() => router.push({ pathname: "/habit/[id]/history", params: { id: habit.id } })}
+        accessibilityLabel={`${t("history.viewTitle")}. ${t("history.viewSub")}`}
+        style={styles.historyLink}
+      >
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">{t("history.viewTitle")}</Text>
+          <Text variant="caption" tone="mute">
+            {t("history.viewSub")}
+          </Text>
+        </View>
+        <Text tone="mute" accessibilityElementsHidden importantForAccessibility="no">
+          ›
+        </Text>
+      </Card>
+
       <View style={styles.quick}>
         <Card radius={20} padding={16} style={styles.flex}>
           <Text variant="caption" tone="mute">
@@ -193,4 +221,5 @@ const styles = StyleSheet.create({
   grid: { gap: 6 },
   gridRow: { flexDirection: "row", gap: 6 },
   cell: { flex: 1, aspectRatio: 1, borderRadius: 8 },
+  historyLink: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: layout.minTouch },
 });

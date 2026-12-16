@@ -2,6 +2,42 @@
 
 Campo "O que há de novo" (≤ 500 caracteres por idioma). Mais recente primeiro.
 
+## 1.3.1 · Gráficos interativos
+
+### pt-BR (221 caracteres)
+```
+Melhorias e correções:
+📊 Os gráficos de barras ficaram interativos: toque ou arraste para ver o valor de cada dia ou mês, com animação e vibração leve.
+🔤 Corrigimos títulos com a letra cortada embaixo (g, p, q) nas telas.
+```
+
+### en-US (214 characters)
+```
+Improvements and fixes:
+📊 Bar charts are now interactive: tap or drag to see the value of each day or month, with animation and light haptics.
+🔤 Fixed titles with letters clipped at the bottom (g, p, q) on screens.
+```
+
+## 1.3.0 · Histórico, a cada N dias, timer e exclusão
+
+### pt-BR (307 caracteres)
+```
+Novidades:
+📅 Histórico de cada hábito: calendário mensal, pontuação, melhor sequência e totais.
+🔁 Frequência "a cada N dias", contada do último feito.
+⏱ Timer de foco nos hábitos em minutos: cronômetro, regressiva e intervalos. Os minutos entram sozinhos.
+🗑 Agora você pode excluir hábitos, com confirmação.
+```
+
+### en-US (305 characters)
+```
+What's new:
+📅 History for each habit: monthly calendar, score, best streak and totals.
+🔁 "Every N days" frequency, counted from the last time you did it.
+⏱ Focus timer on habits measured in minutes: stopwatch, countdown and intervals. Minutes log themselves.
+🗑 You can now delete habits, after confirming.
+```
+
 ## 1.2.0 · Teclado, abertura e acessibilidade
 
 ### pt-BR (402 caracteres)

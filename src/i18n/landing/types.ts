@@ -4,8 +4,25 @@ export interface LandingDemoHabit {
   detail: string;
 }
 
+/** Singular e plural; `{count}` é o número. */
+export interface LandingPlural {
+  one: string;
+  other: string;
+}
+
 export interface LandingRow {
-  id: "reminders" | "create" | "reward" | "streak" | "notes" | "theme";
+  id:
+    | "reminders"
+    | "create"
+    | "interval"
+    | "timer"
+    | "live"
+    | "reward"
+    | "streak"
+    | "history"
+    | "notes"
+    | "bulk"
+    | "theme";
   title: string;
   body: string;
 }
@@ -116,6 +133,80 @@ export interface LandingCopy {
     milestone: string;
     /** `{n}` e `{target}`. */
     progress: string;
+    hint: string;
+  };
+  historyDemo: {
+    /** Mês de exemplo, já escrito ("Novembro de 2026"). */
+    month: string;
+    scoreLabel: string;
+    bestLabel: string;
+    /** `{n}` é o dia do mês. */
+    dayLabel: string;
+    hint: string;
+  };
+  intervalDemo: {
+    emoji: string;
+    name: string;
+    /** `{n}` é o intervalo em dias. */
+    every: string;
+    /** `{n}` é o dia da demo. */
+    dayLabel: string;
+    dueToday: string;
+    /** `{n}` dias até o vencimento / de atraso. */
+    dueIn: string;
+    dueInOne: string;
+    late: string;
+    lateOne: string;
+    markDone: string;
+    nextDay: string;
+    hint: string;
+  };
+  timerDemo: {
+    ready: string;
+    focus: string;
+    paused: string;
+    done: string;
+    /** `{n}` são os minutos registrados. */
+    logged: string;
+    start: string;
+    pause: string;
+    resume: string;
+    reset: string;
+    hint: string;
+  };
+  liveDemo: {
+    /** Legenda do cartão ("Atualização ao vivo · Android"). */
+    label: string;
+    emoji: string;
+    name: string;
+    focus: string;
+    paused: string;
+    done: string;
+    start: string;
+    pause: string;
+    resume: string;
+    reset: string;
+    hint: string;
+  };
+  bulkDemo: {
+    title: string;
+    habits: LandingDemoHabit[];
+    select: string;
+    cancel: string;
+    selectAll: string;
+    clearSelection: string;
+    /** `{count}` é o número de hábitos marcados. */
+    selectedCount: LandingPlural;
+    deleteSelected: string;
+    /** `{name}` é o hábito. */
+    rowLabel: string;
+    confirmTitle: LandingPlural;
+    confirmBody: string;
+    confirm: string;
+    keep: string;
+    /** `{count}` hábitos excluídos (a lista ficou vazia). */
+    deleted: LandingPlural;
+    restore: string;
     hint: string;
   };
   themeDemo: {

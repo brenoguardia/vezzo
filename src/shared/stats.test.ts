@@ -181,3 +181,41 @@ describe("milestones", () => {
     ]);
   });
 });
+
+describe("a cada N dias", () => {
+  const every3: StatHabit = { id: "h3", days: [0, 1, 2, 3, 4, 5, 6], intervalDays: 3, createdAt: "2026-11-01" };
+
+  it("o dia agendado depende dos registros do hábito", () => {
+    const statuses = new Map([["2026-11-01", "DONE" as const]]);
+    expect(scheduled(every3, "2026-11-03", statuses)).toBe(false);
+    expect(scheduled(every3, "2026-11-04", statuses)).toBe(true);
+  });
+
+  it("dayStats: dia sem vencimento é neutro; vencido e não feito é falha", () => {
+    const logs = [log("h3", "2026-11-01")];
+    expect(dayStats([every3], logs, "2026-11-02").state).toBe("neutral");
+    expect(dayStats([every3], logs, "2026-11-04").state).toBe("missed");
+    expect(dayStats([every3], [...logs, log("h3", "2026-11-04")], "2026-11-04").state).toBe("fulfilled");
+  });
+
+  it("feito antes do prazo conta como cumprido e reinicia o ciclo", () => {
+    const logs = [log("h3", "2026-11-01"), log("h3", "2026-11-02")];
+    expect(dayStats([every3], logs, "2026-11-02").state).toBe("fulfilled");
+    expect(dayStats([every3], logs, "2026-11-04").state).toBe("neutral");
+    expect(dayStats([every3], logs, "2026-11-05").state).toBe("missed");
+  });
+
+  it("sequência: dias entre vencimentos não quebram; atraso quebra", () => {
+    const ok = [log("h3", "2026-11-01"), log("h3", "2026-11-04"), log("h3", "2026-11-07")];
+    expect(currentStreak([every3], ok, "2026-11-08")).toBe(3);
+    const late = [log("h3", "2026-11-01"), log("h3", "2026-11-06")];
+    expect(currentStreak([every3], late, "2026-11-06")).toBe(1);
+  });
+
+  it("habitWeekProgress não projeta atraso para dias futuros", () => {
+    // 2026-11-09 é segunda; consulta na quarta: só segunda a quarta entram.
+    const habit: StatHabit = { ...every3, createdAt: "2026-11-09" };
+    const [row] = habitWeekProgress([habit], [log("h3", "2026-11-09")], "2026-11-11");
+    expect(row).toEqual({ habitId: "h3", scheduled: 1, done: 1 });
+  });
+});

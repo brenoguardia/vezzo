@@ -1,12 +1,15 @@
 import { fetchLogs } from "@/api/logs";
 import { fetchHabits } from "@/api/summary";
 import { reportError } from "@/lib/monitoring";
+import { syncTimerLive } from "@/lib/notifications/live";
+import { syncTimerNotifications } from "@/lib/notifications/timer";
 import { addDays, localDate } from "@/shared/dates";
 import { useHabitsStore } from "@/store/habits";
 import { useHydrationStore } from "@/store/hydration";
 import { useNotesStore } from "@/store/notes";
 import { useRewardsStore } from "@/store/rewards";
 import { syncEpoch, useSyncStore } from "@/store/sync";
+import { useTimerStore } from "@/store/timer";
 
 export const HISTORY_DAYS = 90;
 /** Tentativas de baixar um snapshot que não ficou obsoleto durante o GET. */
@@ -32,6 +35,7 @@ export async function hydrateHabits(timeZone: string, now = new Date()): Promise
       // Baixa de novo; na última tentativa aplica mesmo assim (o store preserva o que ainda está na fila).
       if (epoch !== syncEpoch() && attempt < MAX_SNAPSHOT_TRIES) continue;
       useHabitsStore.getState().hydrate(habits, logs);
+      dropOrphanTimer();
       status("ready");
       return true;
     }
@@ -44,11 +48,26 @@ export async function hydrateHabits(timeZone: string, now = new Date()): Promise
   }
 }
 
+/**
+ * Timer em andamento de um hábito que não existe mais (excluído em outro aparelho ou no servidor): a tela do timer
+ * só diria "Hábito não encontrado", sem como descartá-lo, e ele bloquearia qualquer outro timer. Descarta junto dos
+ * avisos agendados e da notificação ao vivo.
+ */
+function dropOrphanTimer() {
+  const active = useTimerStore.getState().active;
+  if (!active || useHabitsStore.getState().habits.some((h) => h.id === active.habitId)) return;
+  useTimerStore.getState().clear();
+  void syncTimerNotifications(null, "");
+  syncTimerLive(null, null);
+}
+
 /** Logout: limpa dados do usuário (não o tema). */
 export function clearHabitData() {
   useHabitsStore.getState().clear();
   useSyncStore.getState().clear();
   useRewardsStore.getState().clear();
   useNotesStore.getState().clear();
+  useTimerStore.getState().clear();
+  syncTimerLive(null, null);
   useHydrationStore.getState().set("idle");
 }

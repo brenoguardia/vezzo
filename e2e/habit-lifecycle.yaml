@@ -1,4 +1,4 @@
-# Criar, persistir após reabrir o app, editar e arquivar um hábito.
+# Criar, persistir após reabrir o app, editar, arquivar, desarquivar e excluir um hábito.
 # Usa o nome "E2E Teste": rode `bun scripts/e2e-cleanup.ts` depois para remover os hábitos de teste.
 appId: ${APP_ID}
 ---
@@ -76,4 +76,20 @@ appId: ${APP_ID}
     notVisible: "Desarquivar: E2E Teste 2"
     timeout: 15000
 - takeScreenshot: habit-unarchived
-# O hábito de teste fica ativo na conta: `bun scripts/e2e-cleanup.ts` remove os "E2E*".
+# Excluir: pede confirmação e remove de vez (não volta nem em Arquivados).
+- tapOn: "E2E Teste 2.*"
+- tapOn: "Editar"
+- scrollUntilVisible:
+    element: "Excluir hábito"
+- tapOn: "Excluir hábito"
+- assertVisible: "Excluir “E2E Teste 2”?"
+- takeScreenshot: habit-delete-confirm
+- tapOn: "Excluir"
+- extendedWaitUntil:
+    visible: "Novo hábito"
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible: "E2E Teste 2.*"
+    timeout: 15000
+- takeScreenshot: habit-deleted
+# O fluxo não deixa hábito de teste na conta; `bun scripts/e2e-cleanup.ts` continua útil se ele for interrompido.

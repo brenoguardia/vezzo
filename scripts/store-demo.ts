@@ -5,6 +5,7 @@
 // `seed` é idempotente: cria o usuário se faltar, marca o e-mail como verificado, recria os hábitos
 // e o histórico (sequência de 12 dias, hoje 3/5) no idioma pedido. "Meditar" ganha um presente por meta
 // (30 dias sem falhar, 13 cumpridos) e anotações, para as capturas do presente e da timeline.
+// "Regar as plantas" é um hábito "a cada 3 dias" que vence hoje; o histórico tem 60 dias para o calendário.
 import { prisma } from "@/server/db";
 import { addDays, localDate } from "@/shared/dates";
 
@@ -12,6 +13,8 @@ import { addDays, localDate } from "@/shared/dates";
 const EMAIL = process.env.DEMO_EMAIL ?? "delivered+vezzo-store-demo@resend.dev";
 const NAME = "Ana";
 const TIMEZONE = "America/Sao_Paulo";
+/** Cor de destaque das capturas de loja (lima, a padrão da marca). */
+const ACCENT = "#b9d94c";
 const base = process.env.BETTER_AUTH_URL ?? "http://localhost:8081";
 
 type Lang = "pt-BR" | "en";
@@ -28,6 +31,8 @@ type Seed = {
   reward?: { pt: string; en: string; emoji: string; days: number };
   /** Anotações de exemplo: `back` = quantos dias atrás (0 = hoje). */
   notes?: { back: number; pt: string; en: string }[];
+  /** "A cada N dias": os registros do histórico seguem o ciclo (`doneBack` = dias atrás em que foi feito). */
+  interval?: { days: number; doneBack: number[] };
 };
 
 const HABITS: Seed[] = [
@@ -87,6 +92,17 @@ const HABITS: Seed[] = [
     reminders: ["20:00"],
     today: { value: 1, at: "09:05" },
   },
+  {
+    pt: "Regar as plantas",
+    en: "Water the plants",
+    emoji: "🪴",
+    goal: 1,
+    unit: "BOOLEAN",
+    reminders: ["18:00"],
+    // Feito há 3 dias, então vence hoje (aparece em Hoje como "A cada 3 dias"); um atraso de 1 dia no meio do ciclo.
+    today: { value: 0, at: null },
+    interval: { days: 3, doneBack: [3, 6, 9, 12, 15, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 58] },
+  },
 ];
 
 function requirePassword(): string {
@@ -126,13 +142,21 @@ async function seed(lang: Lang, themeMode: "DARK" | "LIGHT") {
   await prisma.user.update({ where: { id: userId }, data: { emailVerified: true, name: NAME } });
   await prisma.profile.upsert({
     where: { userId },
-    update: { displayName: NAME, language: lang, themeMode, timezone: TIMEZONE, onboardingDone: true },
-    create: { userId, displayName: NAME, language: lang, themeMode, timezone: TIMEZONE, onboardingDone: true },
+    update: { displayName: NAME, language: lang, themeMode, accent: ACCENT, timezone: TIMEZONE, onboardingDone: true },
+    create: {
+      userId,
+      displayName: NAME,
+      language: lang,
+      themeMode,
+      accent: ACCENT,
+      timezone: TIMEZONE,
+      onboardingDone: true,
+    },
   });
   await resetData(userId);
 
   const today = localDate(new Date(), TIMEZONE);
-  const created = new Date(`${addDays(today, -40)}T12:00:00-03:00`);
+  const created = new Date(`${addDays(today, -62)}T12:00:00-03:00`);
   for (const [order, h] of HABITS.entries()) {
     const habit = await prisma.habit.create({
       data: {
@@ -142,6 +166,7 @@ async function seed(lang: Lang, themeMode: "DARK" | "LIGHT") {
         goalValue: h.goal,
         goalUnit: h.unit,
         days: [0, 1, 2, 3, 4, 5, 6],
+        ...(h.interval ? { intervalDays: h.interval.days } : {}),
         reminders: h.reminders,
         order,
         createdAt: created,
@@ -168,10 +193,10 @@ async function seed(lang: Lang, themeMode: "DARK" | "LIGHT") {
       });
     }
     const logs = [];
-    // Sequência de 12 dias (ontem até 12 dias atrás) e histórico de 4 semanas com algumas falhas.
-    for (let back = 1; back <= 35; back++) {
+    // Sequência de 12 dias (ontem até 12 dias atrás) e histórico de 60 dias (dois meses de calendário) com falhas.
+    for (let back = 1; back <= 60; back++) {
       const miss = back > 12 && (back === 13 || (back + order * 3) % 7 === 0);
-      if (miss) continue;
+      if (h.interval ? !h.interval.doneBack.includes(back) : miss) continue;
       const date = addDays(today, -back);
       logs.push({
         habitId: habit.id,
@@ -183,18 +208,19 @@ async function seed(lang: Lang, themeMode: "DARK" | "LIGHT") {
       });
     }
     const done = h.today.value >= h.goal;
-    logs.push({
-      habitId: habit.id,
-      userId,
-      date: today,
-      value: h.today.value,
-      status: done ? ("DONE" as const) : ("PENDING" as const),
-      completedAt: h.today.at ? new Date(`${today}T${h.today.at}:00-03:00`) : null,
-    });
+    if (!h.interval || h.today.value > 0)
+      logs.push({
+        habitId: habit.id,
+        userId,
+        date: today,
+        value: h.today.value,
+        status: done ? ("DONE" as const) : ("PENDING" as const),
+        completedAt: h.today.at ? new Date(`${today}T${h.today.at}:00-03:00`) : null,
+      });
     await prisma.habitLog.createMany({ data: logs });
   }
   console.log(
-    `Seed ok: ${EMAIL} (${lang}, ${themeMode}), ${HABITS.length} hábitos (Meditar com presente e anotações), hoje ${today}.`,
+    `Seed ok: ${EMAIL} (${lang}, ${themeMode}), ${HABITS.length} hábitos (Meditar com presente e anotações; Regar as plantas a cada 3 dias), hoje ${today}.`,
   );
 }
 

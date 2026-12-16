@@ -5,10 +5,10 @@ import { useTheme } from "@/lib/useTheme";
 import { radius } from "@/shared/tokens";
 
 /** Cartão das demos da landing (mesmo visual da tela Hoje) com a dica de uso logo abaixo. */
-export function DemoShell({ children, hint }: { children: ReactNode; hint: string }) {
+export function DemoShell({ children, hint, testID }: { children: ReactNode; hint: string; testID?: string }) {
   const theme = useTheme();
   return (
-    <View style={styles.wrap}>
+    <View testID={testID} style={styles.wrap}>
       <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.line }]}>{children}</View>
       <Text variant="caption" tone="mute" style={styles.hint}>
         {hint}

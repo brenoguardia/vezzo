@@ -1,6 +1,8 @@
 // Lógica pura de agendamento (docs/07). Sem expo-notifications aqui: testável em qualquer ambiente.
+import { DEFAULT_TIMEZONE, toStatHabit } from "@/lib/habit-stats";
 import type { Ymd } from "@/shared/dates";
-import { diffDays, weekdayIndex } from "@/shared/dates";
+import { addDays, diffDays, weekdayIndex } from "@/shared/dates";
+import { nextDue, type StatusMap } from "@/shared/frequency";
 import type { HabitDto } from "@/shared/schemas";
 
 /** iOS mantém no máximo 64 notificações locais pendentes. */
@@ -23,6 +25,8 @@ export type PlannedReminder = {
   /** Dia do Expo (1 = domingo). */
   weekday: number;
   quickActions: boolean;
+  /** Disparo único nesta data (hábito "a cada N dias"); ausente = semanal em `day`. */
+  date?: Ymd;
 };
 
 const parseTime = (time: string): [number, number] => {
@@ -32,11 +36,12 @@ const parseTime = (time: string): [number, number] => {
 
 /** Minutos até a próxima ocorrência a partir de `now` (data local + minuto do dia). Domingo→segunda circular. */
 export function minutesUntil(
-  plan: Pick<PlannedReminder, "day" | "hour" | "minute">,
+  plan: Pick<PlannedReminder, "day" | "hour" | "minute" | "date">,
   today: Ymd,
   nowMinute: number,
 ): number {
   const target = plan.hour * 60 + plan.minute;
+  if (plan.date) return diffDays(today, plan.date) * 1440 + target - nowMinute;
   let dayDelta = (plan.day - weekdayIndex(today) + 7) % 7;
   if (dayDelta === 0 && target <= nowMinute) dayDelta = 7;
   return dayDelta * 1440 + target - nowMinute;
@@ -48,14 +53,34 @@ export function minutesUntil(
  */
 export function planReminders(
   habits: readonly HabitDto[],
-  now: { today: Ymd; minute: number },
+  now: { today: Ymd; minute: number; timeZone?: string },
   limit: number = IOS_PENDING_LIMIT,
+  /** Registros por hábito: "a cada N dias" precisa deles para achar o próximo vencimento. */
+  statusesFor: (habitId: string) => StatusMap = () => new Map(),
 ): PlannedReminder[] {
   const all: PlannedReminder[] = [];
   for (const habit of [...habits].sort((a, b) => a.order - b.order)) {
     if (habit.archivedAt) continue;
     for (const time of new Set(habit.reminders)) {
       const [hour, minute] = parseTime(time);
+      if (habit.intervalDays) {
+        const stat = toStatHabit(habit, now.timeZone ?? DEFAULT_TIMEZONE);
+        const due = nextDue({ createdAt: stat.createdAt, intervalDays: habit.intervalDays }, statusesFor(habit.id));
+        // Atrasado, o aviso vem no próximo horário livre: hoje se ainda não passou, senão amanhã.
+        let date = due > now.today ? due : now.today;
+        if (date === now.today && hour * 60 + minute <= now.minute) date = addDays(now.today, 1);
+        all.push({
+          habitId: habit.id,
+          time,
+          hour,
+          minute,
+          day: weekdayIndex(date),
+          weekday: toExpoWeekday(weekdayIndex(date)),
+          quickActions: habit.quickActions,
+          date,
+        });
+        continue;
+      }
       for (const day of new Set(habit.days)) {
         all.push({
           habitId: habit.id,
@@ -70,8 +95,11 @@ export function planReminders(
     }
   }
 
-  const perDay = new Map<number, PlannedReminder[]>();
-  for (const plan of all) perDay.set(plan.day, [...(perDay.get(plan.day) ?? []), plan]);
+  const perDay = new Map<string, PlannedReminder[]>();
+  for (const plan of all) {
+    const slot = plan.date ?? `w${plan.day}`;
+    perDay.set(slot, [...(perDay.get(slot) ?? []), plan]);
+  }
   const capped = [...perDay.values()].flatMap((list) =>
     [...list].sort((a, b) => a.hour * 60 + a.minute - (b.hour * 60 + b.minute)).slice(0, MAX_PER_DAY),
   );

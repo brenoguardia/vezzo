@@ -9,10 +9,18 @@ Vezzo (do italiano *vezzo*, "hábito", e "vez": a vez de hoje) é um app de háb
 - usa uma home com resumos diário e semanal;
 - personaliza a cor de destaque e o modo claro/escuro;
 - recebe lembretes e conclui, adia ou pula o hábito direto pela notificação;
+- define hábitos por dia da semana ou **a cada N dias** e, nos hábitos em minutos, usa o **timer de foco** (cronômetro, regressiva e intervalos), que no Android aparece como **atualização ao vivo** na tela de bloqueio e na barra de status (em aparelhos Samsung compatíveis, a Now Bar);
+- acompanha o **histórico** de cada hábito (calendário mensal, pontuação, melhor sequência e totais), escreve **anotações** por dia e define um **presente por meta** para dar a si mesmo ao cumprir uma sequência sem falhas;
+- **seleciona e exclui vários hábitos de uma vez** (ativos e arquivados);
 - usa um layout de duas colunas em telas largas e dobráveis.
+
+Há também uma **página de vendas pública** na web (`src/features/landing`, servida na raiz `/`) e as páginas legais (`/privacy`, `/terms`, `/account-deletion`).
 
 ## Sobre os arquivos de design
 `design/Vezzo Habit App.dc.html` é uma **referência de design em HTML**: protótipo visual com cores, espaçamentos, textos e fluxos. Não é código de produção. Recrie as telas em React Native (Expo) com os padrões descritos em `docs/`. Abra o arquivo no navegador; ele é um canvas com zoom. O painel Tweaks troca idioma (pt/en), modo (dark/light) e cor de destaque.
+
+## Telas fora do design
+Histórico do hábito, timer, anotações, presente por meta, exclusão em lote e a página de vendas não existem em `design/`; estão especificados em `docs/05-telas.md` (§7a a 7c) e seguem os mesmos tokens.
 
 ## Fidelidade
 **Alta (hifi).** Cores, tipografia, raios e espaçamentos são finais. Valores exatos em `docs/06-design-tokens.md` e `docs/05-telas.md`. Exceções: os botões Apple e Google usam aproximações (usar os componentes oficiais de cada marca) e os emojis seguem o conjunto do sistema.
@@ -77,10 +85,14 @@ Não existe iPhone de duas telas. O design usa o conceito de dobrável de duas t
 9. `docs/08-layout-adaptativo.md`: iPhone, iPad e dobráveis
 10. `docs/09-estado-e-formularios.md`: Zustand, React Hook Form, sincronização
 11. `docs/10-plano-de-implementacao.md`: fases e prompts prontos para o Claude Code
+12. `docs/11-hospedagem.md`: servidor Node, Docker e variáveis
+13. `docs/12-publicacao.md`: pendências de publicação, capturas de loja e questionários de privacidade
+14. `docs/loja/`: textos, banners, capturas (`screenshots/`, com `reserva/`) e notas de lançamento das lojas
+15. `e2e/README.md`: fluxos Maestro
 
 ## Decisões em aberto
 - Definição de "dia cumprido" para a sequência (padrão adotado: todos os hábitos agendados do dia concluídos).
 - Verificação de e-mail obrigatória antes do primeiro login (padrão adotado: sim).
-- Hospedagem do servidor Expo (padrão: EAS Hosting; ver riscos em `docs/01-arquitetura.md`).
+- Hospedagem do servidor: **decidido** servidor Node em Docker (o EAS Hosting não carrega o engine do Prisma); ver `docs/11-hospedagem.md`.
 - Provedor de push em produção (padrão adotado: Expo Push Service).
 - Conferir disponibilidade do nome "Vezzo" nas lojas, no INPI e em domínios.
