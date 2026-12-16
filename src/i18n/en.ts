@@ -282,6 +282,13 @@ export const en: Catalog<typeof ptBR> = {
     archived: "Archived",
     unarchive: "Unarchive",
     unarchiveError: "Couldn't unarchive. Try again.",
+    delete: "Delete habit",
+    deleteTitle: "Delete “%{name}”?",
+    deleteBody:
+      "The habit, its history and notes will be erased for good. To keep the history, archive the habit instead.",
+    deleteConfirm: "Delete",
+    deleteCancel: "Cancel",
+    deleteError: "Couldn't delete. Try again.",
     notFound: "Habit not found.",
     addAmount: "+ %{amount}",
     units: {

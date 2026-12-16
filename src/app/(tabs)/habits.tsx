@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { unarchiveHabit } from "@/api/habits";
 import { Button, Card, EmojiTile, HabitsListSkeleton, Text } from "@/components/ui";
+import { DeleteHabitDialog } from "@/features/habits/DeleteHabitDialog";
 import { EditHabitPanel } from "@/features/habits/EditHabitPanel";
 import { SyncStatus, useLoadingFirst } from "@/features/habits/SyncStatus";
 import { activeHabits } from "@/features/habits/selectors";
@@ -31,6 +33,7 @@ export default function Habits() {
   const loadingFirst = useLoadingFirst();
   const active = activeHabits(habits);
   const archived = habits.filter((h) => h.archivedAt);
+  const [deleting, setDeleting] = useState<HabitDto | null>(null);
 
   async function unarchive(id: string) {
     try {
@@ -52,7 +55,7 @@ export default function Habits() {
       id={editing.id}
       onSaved={() => undefined}
       onCancel={() => selectHabit(null)}
-      onArchived={() => selectHabit(null)}
+      onRemoved={() => selectHabit(null)}
     />
   ) : (
     <Text tone="mute">{t("manage.selectHint")}</Text>
@@ -131,10 +134,21 @@ export default function Habits() {
                   {t("habit.unarchive")}
                 </Text>
               </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t("habit.delete")}: ${h.name}`}
+                onPress={() => setDeleting(h)}
+                style={styles.unarchive}
+              >
+                <Text variant="bodyStrong" tone="danger">
+                  {t("habit.deleteConfirm")}
+                </Text>
+              </Pressable>
             </Card>
           ))}
         </View>
       )}
+      <DeleteHabitDialog habit={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
     </SettingsShell>
   );
 }

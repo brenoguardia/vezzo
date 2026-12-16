@@ -279,6 +279,64 @@ describe("Editar hábito", () => {
   });
 });
 
+describe("Excluir hábito", () => {
+  it("pede confirmação e só exclui no servidor e no store depois de confirmar", async () => {
+    const id = "c".repeat(24);
+    mockParams = { id };
+    mockDelete.mockResolvedValue(undefined);
+    useHabitsStore.getState().hydrate([habit(id)], []);
+    await render(<EditHabit />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir hábito" }));
+    expect(screen.getByText("Excluir “Meditar”?")).toBeTruthy();
+    expect(mockDelete).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(id, true));
+    await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalledWith("/habits"));
+    expect(useHabitsStore.getState().habits).toHaveLength(0);
+    mockParams = {};
+  });
+
+  it("cancelar fecha o diálogo e mantém o hábito", async () => {
+    const id = "d".repeat(24);
+    mockParams = { id };
+    mockDelete.mockClear();
+    useHabitsStore.getState().hydrate([habit(id)], []);
+    await render(<EditHabit />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir hábito" }));
+    // O formulário também tem "Cancelar"; o do diálogo é o último na árvore.
+    await fireEvent.press(screen.getAllByRole("button", { name: "Cancelar" }).at(-1) as never);
+    expect(screen.queryByText("Excluir “Meditar”?")).toBeNull();
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(useHabitsStore.getState().habits).toHaveLength(1);
+    mockParams = {};
+  });
+
+  it("mantém o hábito e mostra o erro quando o servidor falha", async () => {
+    const id = "9".repeat(24);
+    mockParams = { id };
+    mockDelete.mockRejectedValue(new Error("offline"));
+    useHabitsStore.getState().hydrate([habit(id)], []);
+    await render(<EditHabit />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir hábito" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(screen.getByText("Não foi possível excluir. Tente de novo.")).toBeTruthy());
+    expect(useHabitsStore.getState().habits).toHaveLength(1);
+    mockParams = {};
+  });
+
+  it("exclui um hábito arquivado direto da lista", async () => {
+    const id = "8".repeat(24);
+    const archived = habit(id, { name: "Ler", archivedAt: "2026-11-01T00:00:00.000Z" });
+    mockDelete.mockResolvedValue(undefined);
+    useHabitsStore.getState().hydrate([archived], []);
+    await render(<Habits />);
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir hábito: Ler" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(id, true));
+    await waitFor(() => expect(useHabitsStore.getState().habits).toHaveLength(0));
+  });
+});
+
 describe("Hábitos · arquivados", () => {
   it("Desarquivar devolve o hábito para os ativos", async () => {
     const id = "f".repeat(24);
