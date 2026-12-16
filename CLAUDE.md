@@ -12,6 +12,7 @@ src/shared/          schemas Zod, tipos, constantes, stats (importável por clie
 src/server/          SOMENTE servidor: prisma, auth, resend, helpers de rota
 src/...              cliente: api, auth, components, features, i18n, store, lib
 prisma/              schema.prisma e seed
+modules/             módulos nativos locais (Expo Modules API); hoje só `vezzo-live` (timer ao vivo no Android)
 ```
 
 ## Regras
@@ -34,6 +35,11 @@ prisma/              schema.prisma e seed
 - `bun run format` aplica; `bun run lint` roda ESLint e `biome ci` (falha se algo estiver fora do padrão). Markdown, `docs/`, `assets/` e `design/` ficam fora do Biome.
 - No VS Code, instale a extensão `biomejs.biome` (já recomendada em `.vscode/extensions.json`).
 
+## Módulos nativos locais (`modules/`)
+- Cada módulo é autolinkado pela pasta (`expo-module.config.json`). Código nativo em Kotlin/Swift, wrapper TypeScript no-op nas plataformas sem implementação, e importado só pelo cliente.
+- Mudou `modules/` ou o manifest (`app.config.ts`)? Precisa de novo build nativo: `bunx expo prebuild --platform android` e `bunx expo run:android`. `expo start` não basta, e a mudança não vai por OTA (`runtimeVersion` = `appVersion`): suba a versão.
+- `android/` e `ios/` são gerados e ignorados pelo Git; a pasta `build/` de cada módulo também (`.gitignore`). Nunca editar `android/` à mão.
+
 ## Gerenciador de pacotes: Bun
 Use **somente Bun** (`bun.lock` é o lockfile; não gerar `package-lock.json`, `yarn.lock` nem `pnpm-lock.yaml`).
 - Instalar: `bun install`. Adicionar: `bun add <pkg>` / `bun add -d <pkg>`. Dependências nativas do Expo: `bunx expo install <pkg>` (escolhe a versão compatível com o SDK).
@@ -50,6 +56,7 @@ bunx prisma db push
 bunx prisma db seed
 bunx expo start            # app + rotas de API em desenvolvimento
 bunx expo start --dev-client
+bunx expo prebuild --platform android   # após mudar modules/ ou o manifest; depois bunx expo run:android
 bun run typecheck
 bun run test
 bun run lint               # ESLint (expo lint) + checagem do Biome

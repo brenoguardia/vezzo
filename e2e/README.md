@@ -49,3 +49,6 @@ Os fluxos rodam contra a conta logada e o banco de desenvolvimento. `habit-lifec
 - `android/notif-permission.yaml` pede a permissão de notificação (Android 13+) e aceita o diálogo.
 - `android/notif-actions.yaml -e MODE=foreground|background -e ACTION=Concluir|Pular|Adiar` dispara o lembrete de teste e age pela barra de notificações (no Android o Maestro enxerga a interface do sistema, ao contrário do iOS). **Não** toque no corpo da notificação antes: abre o detalhe do hábito e o próximo "Concluir" cairia no botão do app.
 - Com o app **encerrado**: `stopApp` faz *force-stop* e o Android cancela os alarmes agendados; use `adb shell am kill com.itbuilder.vezzo.development` com o app em segundo plano. No dev client a ação acorda o app mas o JS não carrega (sem Metro), então esse caso só se valida em build Release.
+
+## Sem fluxo Maestro (ainda)
+Exclusão em lote (aba Hábitos → Selecionar) e o timer ao vivo do Android (`docs/07`) foram validados à mão no emulador (conferência com `adb shell dumpsys notification --noredact`: `PROMOTED_ONGOING`, `ProgressStyle`, contagem regressiva). Não há fluxo automatizado para eles. O app precisa estar com a permissão de notificações concedida, senão a notificação ao vivo nem é postada.

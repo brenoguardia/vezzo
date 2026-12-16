@@ -13,6 +13,8 @@ import { addDays, localDate } from "@/shared/dates";
 const EMAIL = process.env.DEMO_EMAIL ?? "delivered+vezzo-store-demo@resend.dev";
 const NAME = "Ana";
 const TIMEZONE = "America/Sao_Paulo";
+/** Cor de destaque das capturas de loja (lima, a padrão da marca). */
+const ACCENT = "#b9d94c";
 const base = process.env.BETTER_AUTH_URL ?? "http://localhost:8081";
 
 type Lang = "pt-BR" | "en";
@@ -140,8 +142,16 @@ async function seed(lang: Lang, themeMode: "DARK" | "LIGHT") {
   await prisma.user.update({ where: { id: userId }, data: { emailVerified: true, name: NAME } });
   await prisma.profile.upsert({
     where: { userId },
-    update: { displayName: NAME, language: lang, themeMode, timezone: TIMEZONE, onboardingDone: true },
-    create: { userId, displayName: NAME, language: lang, themeMode, timezone: TIMEZONE, onboardingDone: true },
+    update: { displayName: NAME, language: lang, themeMode, accent: ACCENT, timezone: TIMEZONE, onboardingDone: true },
+    create: {
+      userId,
+      displayName: NAME,
+      language: lang,
+      themeMode,
+      accent: ACCENT,
+      timezone: TIMEZONE,
+      onboardingDone: true,
+    },
   });
   await resetData(userId);
 
