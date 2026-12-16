@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { unarchiveHabit } from "@/api/habits";
-import { Button, Card, EmojiTile, HabitsListSkeleton, Text } from "@/components/ui";
+import { Button, Card, EmojiTile, HabitsListSkeleton, SelectBox, Text } from "@/components/ui";
 import { BulkDeleteDialog } from "@/features/habits/BulkDeleteDialog";
 import { DeleteHabitDialog } from "@/features/habits/DeleteHabitDialog";
 import { EditHabitPanel } from "@/features/habits/EditHabitPanel";
@@ -237,33 +237,10 @@ export default function Habits() {
   );
 }
 
-/** Caixa de seleção decorativa: o `Card` pai é o botão (e carrega o rótulo de acessibilidade). */
-function SelectBox({ checked, label }: { checked: boolean; label: string }) {
-  const theme = useTheme();
-  return (
-    <View
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityState={{ checked }}
-      style={[
-        styles.box,
-        checked ? { backgroundColor: theme.acc, borderColor: theme.acc } : { borderColor: theme.line },
-      ]}
-    >
-      {checked ? (
-        <Text variant="bodyStrong" style={{ color: theme.accInk }}>
-          ✓
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   footer: { gap: 10 },
   footerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  box: { width: 24, height: 24, borderRadius: 7, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   list: { gap: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 66 },
