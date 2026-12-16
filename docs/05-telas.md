@@ -50,6 +50,9 @@ Rota `habit/[id]/history`, aberta pelo card "Ver histórico" do detalhe. Referê
 
 Regras em `src/shared/habit-history.ts`: a pontuação é a média ponderada da conclusão dos dias agendados dos últimos 180 dias, com meia-vida de 14 dias agendados (dias recentes pesam mais); pulados ficam fora e hoje só conta se já foi cumprido. Os dados vêm de uma chamada `GET /v1/logs` (até 400 dias, teto da API) mesclada com o store, onde o aparelho vence. Sem rede, a tela mostra o que está no aparelho com um aviso e "Tentar de novo".
 
+## 7a. Exclusão em lote (aba Hábitos, fora do design)
+O botão **Selecionar** (ao lado do título) liga o modo de seleção: cada linha, de ativos e de arquivados, ganha uma caixa de seleção (toque na linha alterna) e some o botão Novo hábito. O rodapé mostra "N selecionados", **Selecionar tudo / Limpar seleção** e **Excluir (N)** (perigo, desabilitado com 0). Excluir pede confirmação e apaga de vez hábito, histórico e anotações (`POST /v1/habits/bulk-delete`); ativos podem ser excluídos sem arquivar antes. Exige rede: em falha o diálogo mostra o erro e a seleção continua. No layout dual o painel de edição dá lugar a uma dica enquanto se seleciona. Ao excluir, o cliente também descarta logs, lembretes agendados, itens pendentes da fila de sincronização e o timer em andamento do hábito removido (`src/features/habits/bulk-delete.ts`).
+
 ## 7c. Timer do hábito (fora do design)
 Rota `habit/[id]/timer`, aberta pelo botão **Iniciar timer** no cartão de progresso do detalhe (só em hábitos medidos em **minutos**; com o timer deste hábito rodando o botão vira **Timer em andamento**). Só existe um timer por vez; se outro hábito já tem um, a tela oferece abri-lo.
 - **Preparar:** controle segmentado **Cronômetro / Regressiva / Intervalos**. Regressiva começa no que falta da meta do dia (mínimo 1 min, máximo 180); Intervalos tem foco (25), pausa (5) e rodadas (4, máx. 12), sem pausa depois da última rodada.

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, PATCH } from "@/app/api/v1/habits/[id]+api";
+import { POST as BULK_DELETE } from "@/app/api/v1/habits/bulk-delete+api";
 import { GET, POST } from "@/app/api/v1/habits/index+api";
 import { db, installFakeSession, req, seedHabit, USER_A, USER_B } from "@/server/testing/harness";
 import { habitDto, habitList } from "@/shared/schemas";
@@ -200,6 +201,46 @@ describe("DELETE /v1/habits/:id", () => {
     expect(await db.habitLog.count()).toBe(2);
     expect(await db.habitNote.count()).toBe(2);
     expect(await db.habitNote.count({ where: { habitId: target.id } })).toBe(0);
+  });
+});
+
+describe("POST /v1/habits/bulk-delete", () => {
+  const bulk = (user: string, body: unknown) => BULK_DELETE(req("/x", { user, method: "POST", body }));
+
+  it("exclui hábitos, logs e anotações dos ids informados e preserva o resto", async () => {
+    const a = await seedHabit(USER_A);
+    const b = await seedHabit(USER_A);
+    const keep = await seedHabit(USER_A);
+    const other = await seedHabit(USER_B);
+    for (const h of [a, b, keep, other]) {
+      const userId = h === other ? USER_B : USER_A;
+      await db.habitLog.create({ data: { habitId: h.id, userId, date: "2026-11-01" } });
+      await db.habitNote.create({ data: { habitId: h.id, userId, date: "2026-11-01", text: "nota" } });
+    }
+    const res = await bulk(USER_A, { ids: [a.id, b.id, a.id, other.id] });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { deleted: string[] }).deleted.sort()).toEqual([a.id, b.id].sort());
+    expect(await db.habit.count()).toBe(2);
+    expect(await db.habit.findUnique({ where: { id: other.id } })).not.toBeNull();
+    expect(await db.habitLog.count()).toBe(2);
+    expect(await db.habitNote.count()).toBe(2);
+  });
+
+  it("aceita hábitos arquivados e ativos juntos", async () => {
+    const active = await seedHabit(USER_A);
+    const archived = await seedHabit(USER_A, { archivedAt: new Date() });
+    const res = await bulk(USER_A, { ids: [active.id, archived.id] });
+    expect(res.status).toBe(200);
+    expect(await db.habit.count()).toBe(0);
+  });
+
+  it("rejeita lista vazia, ids inválidos e mais de 100 ids", async () => {
+    const tooMany = Array.from({ length: 101 }, (_, i) => i.toString(16).padStart(24, "0"));
+    for (const ids of [[], ["abc"], tooMany]) {
+      const res = await bulk(USER_A, { ids });
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe("VALIDATION_ERROR");
+    }
   });
 });
 
