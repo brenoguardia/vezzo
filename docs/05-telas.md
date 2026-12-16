@@ -50,6 +50,13 @@ Rota `habit/[id]/history`, aberta pelo card "Ver histórico" do detalhe. Referê
 
 Regras em `src/shared/habit-history.ts`: a pontuação é a média ponderada da conclusão dos dias agendados dos últimos 180 dias, com meia-vida de 14 dias agendados (dias recentes pesam mais); pulados ficam fora e hoje só conta se já foi cumprido. Os dados vêm de uma chamada `GET /v1/logs` (até 400 dias, teto da API) mesclada com o store, onde o aparelho vence. Sem rede, a tela mostra o que está no aparelho com um aviso e "Tentar de novo".
 
+## 7c. Timer do hábito (fora do design)
+Rota `habit/[id]/timer`, aberta pelo botão **Iniciar timer** no cartão de progresso do detalhe (só em hábitos medidos em **minutos**; com o timer deste hábito rodando o botão vira **Timer em andamento**). Só existe um timer por vez; se outro hábito já tem um, a tela oferece abri-lo.
+- **Preparar:** controle segmentado **Cronômetro / Regressiva / Intervalos**. Regressiva começa no que falta da meta do dia (mínimo 1 min, máximo 180); Intervalos tem foco (25), pausa (5) e rodadas (4, máx. 12), sem pausa depois da última rodada.
+- **Rodando:** anel (tokens do tema), contagem em `mm:ss` (ou `h:mm:ss`), fase (Foco/Pausa/Pausado) e "Rodada X de Y". Botões **Pausar/Retomar**, **Concluir e registrar** e **Descartar** (com confirmação).
+- **Registro:** os minutos cumpridos (arredondados ao minuto mais próximo; menos de 30 s não registra) entram pelo `addValue`, a regra única de gravação, no **dia local de início** do timer (fuso do perfil), mesmo que ele atravesse a meia-noite.
+- **Segundo plano:** o tempo é calculado por instantes (`src/shared/timer.ts`), não por ticks, e o estado é persistido (`src/store/timer.ts`). Ao abrir ou voltar ao primeiro plano, `useTimerRuntime` encerra o timer que terminou e mostra o toast "Timer concluído: N min registrados em X". Sair da conta limpa o timer.
+
 ## 8. Criar e editar hábito
 Barra: "Cancelar", "Novo hábito", "Salvar" (`acc`). Campos: Nome; **Emoji**: grade de 10 pré-selecionados (tile 46, raio 14; selecionado com contorno 2 `acc`) e tile tracejado "+" que abre o teclado de emojis do sistema (usar `TextInput` oculto com foco e validar um único emoji com `isSingleEmoji`); Frequência (7 pílulas); Meta e Lembrete lado a lado; switch "Ações rápidas na notificação" (46×28). Emojis pré-selecionados: 📖 💧 🏃 🧘 🥗 😴 ✍️ 🎯 💰 🌿. Ao escolher uma atividade pré-definida, nome, emoji, meta e dias vêm preenchidos.
 

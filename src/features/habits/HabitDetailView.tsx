@@ -20,6 +20,7 @@ import { currentStreak } from "@/shared/stats";
 import { layout } from "@/shared/tokens";
 import { useHabitsStore } from "@/store/habits";
 import { useProfileStore } from "@/store/profile";
+import { useTimerStore } from "@/store/timer";
 
 /** Detalhe do hábito (docs/05, tela 7): progresso do dia, adição rápida, 4 semanas, sequência e lembretes. */
 export function HabitDetailView({ id }: { id: string | undefined }) {
@@ -32,6 +33,7 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
   const habit = useHabitsStore((s) => s.habits.find((h) => h.id === id));
   const logs = useHabitsStore((s) => s.logs);
   const hydrating = useHydrating();
+  const timerRunning = useTimerStore((s) => s.active?.habitId === id);
   const { addValue, toggleDone, skip } = useHabitsStore.getState();
 
   const { progress, error: rewardError, claiming, claim } = useRewardProgress(habit, today);
@@ -124,6 +126,13 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
             style={styles.flex}
           />
         </View>
+        {unit === "MINUTES" ? (
+          <Button
+            label={timerRunning ? t("timer.running") : t("timer.start")}
+            variant="secondary"
+            onPress={() => router.push({ pathname: "/habit/[id]/timer", params: { id: habit.id } })}
+          />
+        ) : null}
       </Card>
 
       {habit.reward ? (
