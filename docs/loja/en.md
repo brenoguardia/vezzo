@@ -16,11 +16,12 @@ Vezzo is a habit app built to be quick: pick what you want to keep, set the day'
 **What you can do**
 • Create habits with an emoji, a goal (glasses, minutes, pages, times or just "done") and a frequency: days of the week or every N days, counted from the last time you did it.
 • On habits measured in minutes, use the focus timer: stopwatch, countdown or focus/break intervals. The minutes log themselves.
+• On Android, the timer stays in view outside the app as a live update on the lock screen and in the status bar (on compatible Samsung devices, in the Now Bar), with the countdown and a progress bar.
 • Get reminders at the times you choose, and complete, snooze for 1 hour or skip right from the notification.
 • Set a gift to give yourself when you reach a no-miss goal (1 to 730 days) and see how far you have left.
 • Jot down notes for each day on each habit and read it all later on a timeline.
 • See your streak and the weekly summary. On each habit, open the monthly calendar with score, best streak and totals for the week, month and year.
-• Archive habits you paused or delete them for good, after confirming.
+• Archive habits you paused or delete them for good, after confirming. Select several and delete them all at once.
 • Make it yours with 7 accent colors and light, dark or automatic mode.
 • Works on iPhone, iPad and foldables, with a two-column layout when there is room.
 • Your entries are saved on the device and sync when the connection returns.
