@@ -5,7 +5,7 @@ import { useHydrating } from "@/features/habits/SyncStatus";
 import { useToday } from "@/features/habits/useToday";
 import { useLocale } from "@/i18n/useLocale";
 import { useT } from "@/i18n/useT";
-import { formatMonthYear } from "@/lib/format";
+import { formatMonthYear, formatShortDate } from "@/lib/format";
 import { DEFAULT_TIMEZONE, toStatHabit } from "@/lib/habit-stats";
 import { useTheme } from "@/lib/useTheme";
 import type { GoalUnit } from "@/shared/categories";
@@ -205,7 +205,18 @@ export function HistoryView({ id }: { id: string | undefined }) {
               {t("history.chart")}
             </Text>
             {nav}
-            <MonthBars bars={bars} accessibilityLabel={t("history.chartLabel", { month: monthLabel })} />
+            <MonthBars
+              testID="history-month-bars"
+              bars={bars}
+              accessibilityLabel={t("history.chartLabel", { month: monthLabel })}
+              hint={t("chart.hint")}
+              detailFor={(b) => {
+                const date = formatShortDate(b.date, locale);
+                return b.done
+                  ? t("history.barDone", { date })
+                  : t("history.barValue", { date, percent: percent.format(b.ratio) });
+              }}
+            />
           </Card>
         </>
       )}

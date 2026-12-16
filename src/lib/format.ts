@@ -14,3 +14,10 @@ export function formatClock(iso: string, timeZone: string, locale: string): stri
 export function formatLongDate(date: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
+
+/** "11 de nov." / "Nov 11" a partir de uma data `YYYY-MM-DD` fixa (sem fuso). */
+export function formatShortDate(date: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${date}T00:00:00Z`),
+  );
+}

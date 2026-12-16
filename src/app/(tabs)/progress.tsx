@@ -5,6 +5,7 @@ import { SyncStatus, useLoadingFirst } from "@/features/habits/SyncStatus";
 import { useToday } from "@/features/habits/useToday";
 import { SettingsShell } from "@/features/profile/SettingsShell";
 import { byMonth, completionOf, type Period } from "@/features/progress/aggregate";
+import { monthDetail, weekDayDetail } from "@/features/progress/barDetail";
 import { useRemoteDays } from "@/features/progress/useRemoteDays";
 import { useWeekStats } from "@/features/progress/useWeekStats";
 import { useLocale } from "@/i18n/useLocale";
@@ -81,11 +82,14 @@ export default function Progress() {
 
       {period === "week" ? (
         <BarChart
+          testID="progress-week-chart"
           accessibilityLabel={t("progress.completion")}
+          hint={t("chart.hint")}
           data={week.days.map((d) => ({
             label: letters(weekdayIndex(d.date)),
             value: d.completion,
             highlight: d.date === today,
+            detail: weekDayDetail(t, d),
           }))}
         />
       ) : remote.status === "loading" ? (
@@ -103,11 +107,14 @@ export default function Progress() {
         </View>
       ) : period === "year" ? (
         <BarChart
+          testID="progress-year-chart"
           accessibilityLabel={t("progress.completion")}
+          hint={t("chart.hint")}
           data={byMonth(elapsedDays).map((m) => ({
             label: monthLetter(m.month),
             value: m.completion,
             highlight: m.month === today.slice(0, 7),
+            detail: monthDetail(t, locale, m),
           }))}
         />
       ) : (

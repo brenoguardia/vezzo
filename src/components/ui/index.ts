@@ -1,6 +1,8 @@
+export { AnimatedBar } from "./AnimatedBar";
 export { BarChart, type BarDatum } from "./BarChart";
 export { Button } from "./Button";
 export { Card } from "./Card";
+export { ChartReadout } from "./ChartReadout";
 export { Chip } from "./Chip";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { DayPills } from "./DayPills";
@@ -36,3 +38,4 @@ export { TabIcon, type TabIconName } from "./TabIcon";
 export { MAX_FONT_SCALE, Text } from "./Text";
 export { TimeChips } from "./TimeChips";
 export { ToastHost } from "./ToastHost";
+export { useScrub } from "./useScrub";
