@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -27,6 +29,8 @@ class LiveModel : Record {
   @Field var endsAt: Long? = null
   /** Progresso de 0 a 100, ou nulo sem barra. */
   @Field var progress: Int? = null
+  /** Instante em que o progresso chega a 100; o módulo avança a barra até lá (o sistema não a anima). */
+  @Field var progressEndsAt: Long? = null
   /** Texto curto (ex.: "Foco") para a Now Bar / chip de status. */
   @Field var shortText: String? = null
   /** Link aberto ao tocar (ex.: `vezzo://habit/<id>/timer`); sem ele, abre o app. */
@@ -60,11 +64,61 @@ class VezzoLiveModule : Module() {
     Function("show") { model: LiveModel ->
       ensureChannel(model.channelName)
       manager.notify(NOTIFICATION_ID, build(model))
+      scheduleProgress(model, System.currentTimeMillis())
     }
 
     Function("end") {
+      stopProgress()
       manager.cancel(NOTIFICATION_ID)
     }
+
+    OnDestroy { stopProgress() }
+  }
+
+  // A barra de progresso é estática: só muda quando a notificação é reenviada. Enquanto o processo vive, este
+  // temporizador recalcula o avanço linear e reenvia; se o Android encerrar o processo, a barra congela (o relógio
+  // continua certo, pois é do sistema).
+  private val handler = Handler(Looper.getMainLooper())
+  private var tick: Runnable? = null
+
+  private fun stopProgress() {
+    tick?.let { handler.removeCallbacks(it) }
+    tick = null
+  }
+
+  private fun scheduleProgress(model: LiveModel, from: Long) {
+    stopProgress()
+    val endsAt = model.progressEndsAt ?: return
+    val start = (model.progress ?: return).coerceIn(0, 100)
+    if (endsAt <= from || start >= 100) return
+    val step = ((endsAt - from) / (100 - start).coerceAtLeast(1)).coerceIn(1000L, 30_000L)
+    val runnable = object : Runnable {
+      override fun run() {
+        val now = System.currentTimeMillis()
+        val ratio = ((now - from).toDouble() / (endsAt - from)).coerceIn(0.0, 1.0)
+        val next = (start + (100 - start) * ratio).toInt().coerceIn(0, 100)
+        val updated = LiveModel().also {
+          it.title = model.title
+          it.text = model.text
+          it.startedAt = model.startedAt
+          it.endsAt = model.endsAt
+          it.progress = next
+          it.shortText = model.shortText
+          it.deepLink = model.deepLink
+          it.channelName = model.channelName
+          it.timeoutAfterMs = model.timeoutAfterMs?.let { t -> (t - (now - from)).coerceAtLeast(1000L) }
+        }
+        try {
+          manager.notify(NOTIFICATION_ID, build(updated))
+        } catch (_: Throwable) {
+          stopProgress()
+          return
+        }
+        if (now < endsAt) handler.postDelayed(this, step)
+      }
+    }
+    tick = runnable
+    handler.postDelayed(runnable, step)
   }
 
   private fun ensureChannel(name: String) {
