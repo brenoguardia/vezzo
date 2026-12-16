@@ -16,16 +16,25 @@ Persistência com `persist` + `createJSONStorage(() => mmkvStorage)`. Um store p
 { habits: Habit[]; logs: Record<`${habitId}:${date}`, Log>; scheduledIds: Record<habitId, string[]>;
   selectedHabitId?: string;
   hydrate(habits, logs); toggleDone(habitId, date); addValue(habitId, date, delta); skip(habitId, date);
-  upsertHabit(h); archiveHabit(id) }
+  upsertHabit(h); archiveHabit(id); removeHabit(id); removeHabits(ids) }
+// removeHabits(ids) apaga hábitos, logs (`id:*`), `scheduledIds` e a seleção de uma vez (exclusão em lote)
 
 // useSyncStore: persistido
-{ queue: LogUpsert[]; lastSyncAt?: string; enqueue(item); flush() }
+{ queue: LogUpsert[]; lastSyncAt?: string; enqueue(item); dropHabits(ids); flush() }
+// dropHabits descarta da fila os itens de hábitos excluídos (o servidor os rejeitaria)
+
+// useTimerStore: persistido (sobrevive ao app em segundo plano ou fechado)
+{ active: TimerState | null; setActive(s); clear() }
+// só existe um timer por vez; o tempo vem de instantes (`src/shared/timer.ts`), nunca de ticks
 ```
+Outros stores pequenos: `rewards` (progresso do presente), `notes` (anotações carregadas), `snooze` (adiamentos do dia), `hydration` (estado da primeira carga), `profile` e `toast`.
+
+**Exclusão em lote:** o modo de seleção da aba Hábitos é estado local da tela (`selecting`, `selected`), não vai para o store. Ao confirmar, `deleteHabitsEverywhere` (`src/features/habits/bulk-delete.ts`) chama `POST /v1/habits/bulk-delete` e só então limpa o cliente: `removeHabits`, `dropHabits` e, se o timer em andamento era de um hábito excluído, `discardActiveTimer()` (que também encerra a notificação ao vivo).
 `flush()` roda: ao abrir o app, ao voltar para primeiro plano, ao recuperar rede (`NetInfo`) e a cada gravação (debounce 1 s). Envia `POST /v1/logs/batch`; remove da fila os itens confirmados; reenvio com backoff exponencial (2 s até 60 s). Conflito: vence o `updatedAt` mais recente do servidor para o mesmo `(habitId, date)`.
 
 Hidratação: após login, `GET /v1/profile`, `GET /v1/habits`, `GET /v1/logs?from=<hoje-90d>`. Estatísticas (`src/shared/stats.ts` e `src/lib/habit-stats.ts`) são funções puras sobre o store.
 
-Logout: limpar stores de dados (não o tema), cancelar notificações agendadas, `DELETE /v1/push/register`.
+Logout: limpar stores de dados (não o tema; `clearHabitData` também zera o timer e encerra a notificação ao vivo), cancelar notificações agendadas, `DELETE /v1/push/register`.
 
 ## React Hook Form + Zod
 Padrão para todo formulário:

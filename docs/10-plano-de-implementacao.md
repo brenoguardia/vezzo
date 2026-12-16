@@ -42,6 +42,12 @@ Aceite: `bun run typecheck` passa; `bun install` gera apenas `bun.lock`; app abr
 - EAS Build, ícones e splash (arte de `06-design-tokens.md`), políticas de privacidade e termos, exclusão de conta, textos das lojas em pt-BR e en, Sign in with Apple configurado.
 - Deploy do servidor Expo (`eas deploy` ou adaptador Node conforme decidido na Fase 0), variáveis de ambiente no host, `EXPO_PUBLIC_API_URL` apontando para produção, domínio e e-mail verificado no Resend.
 
+## Depois das fases
+As fases 0 a 10 foram entregues. Os incrementos seguintes não têm fase própria; o histórico por versão está em `docs/loja/notas-de-lancamento.md`:
+- **1.3:** histórico do hábito, frequência "a cada N dias", timer de foco, anotações, presente por meta e exclusão de hábitos arquivados.
+- **1.4:** exclusão em lote (`docs/05` §7a) e timer ao vivo no Android (`docs/07`, módulo `modules/vezzo-live`), mais a página de vendas pública.
+Para um incremento novo, siga o mesmo ritmo: plano curto, testes junto com a funcionalidade, `bun run typecheck && bun run test && bun run lint` e PR.
+
 ## Dicas de uso do agente
 - Uma fase por sessão. Peça "mostre o plano em tópicos antes de editar".
 - Sempre aponte o doc e a tela do HTML de referência.

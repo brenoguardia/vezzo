@@ -16,6 +16,12 @@ Erro padrão: `{ "error": { "code": "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_F
 | PATCH | `/v1/habits/:id` | edita; `{ "archived": false }` desarquiva (volta ao fim dos ativos) |
 | DELETE | `/v1/habits/:id` | arquiva (`?hard=true` exclui de vez o hábito, os logs e as anotações; o app usa em Editar e em Arquivados, sempre com confirmação) |
 | POST | `/v1/habits/bulk-delete` | corpo `{ "ids": [1 a 100 ids] }`; exclui de vez os hábitos, logs e anotações do usuário e responde `{ "deleted": [ids] }`. Ids de outros usuários ou inexistentes são ignorados em silêncio (não vazam existência) |
+| GET | `/v1/habits/:id/notes?cursor=&limit=` | anotações do hábito, da mais recente à mais antiga; `cursor` é quantas já foram lidas e a resposta traz `nextCursor` (`null` no fim) |
+| POST | `/v1/habits/:id/notes` | cria anotação `{ date, text }` (201); `date` é o dia local a que ela se refere |
+| PATCH | `/v1/habits/:id/notes/:noteId` | edita `date` e/ou `text` |
+| DELETE | `/v1/habits/:id/notes/:noteId` | exclui a anotação |
+| GET | `/v1/habits/:id/reward` | progresso do presente por meta: `state` (`ACTIVE`, `ACHIEVED`, `CLAIMED`), sequência atual, dias que faltam, percentual, melhor sequência e tentativas |
+| POST | `/v1/habits/:id/reward/claim` | resgata o presente quando a meta foi cumprida |
 | GET | `/v1/logs?from=YYYY-MM-DD&to=YYYY-MM-DD` | logs do período |
 | PUT | `/v1/logs` | upsert de log (idempotente por `clientId`) |
 | POST | `/v1/logs/batch` | envia fila offline (até 200 itens) |

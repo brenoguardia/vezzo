@@ -26,36 +26,43 @@ Um único projeto Expo contém app e backend. O mesmo código TypeScript e os me
 ## Estrutura do projeto
 ```
 vezzo/
-  app.json  package.json  tsconfig.json  eslint.config.js  .env
-  prisma/ schema.prisma  seed.ts
+  app.config.ts  package.json  tsconfig.json  eslint.config.js  biome.json  eas.json  .env
+  prisma/      schema.prisma  seed.ts
+  modules/     módulos nativos locais (Expo Modules API), autolinking por pasta
+    vezzo-live/  timer ao vivo no Android (Kotlin); wrapper TypeScript no-op em iOS e web
+  scripts/     store-demo.ts  store-compose.ts  release.ts  check-legal.ts  e2e-*.ts
+  e2e/         fluxos Maestro (ver e2e/README.md)
   src/app/
-    _layout.tsx
-    (auth)/ welcome.tsx  sign-in.tsx  sign-up.tsx
-            forgot-password.tsx  check-email.tsx  reset-password.tsx
-    (onboarding)/ name.tsx  activities.tsx  goals.tsx
-    (tabs)/ index.tsx (Hoje)  progress.tsx  habits.tsx  profile.tsx
-    habit/[id].tsx  habit/new.tsx  habit/[id]/edit.tsx
-    streak.tsx  theme.tsx
+    _layout.tsx  _layout.web.tsx  index.tsx (gate)  index.web.tsx (landing)  streak.tsx  playground.tsx (dev)
+    (auth)/ welcome  sign-in  sign-up        (recovery)/ forgot-password  check-email  reset-password
+    (onboarding)/ name  activities  goals  reminders
+    (tabs)/ home (Hoje)  progress  habits  profile
+    (settings)/ theme  delete-account  notifications-debug  layout-debug (dev)
+    (legal)/ privacy  terms  account-deletion
+    habit/ new  [id]/index  [id]/edit  [id]/history  [id]/timer  [id]/notes
     api/
-      auth/[...auth]+api.ts           Better Auth (GET e POST)
+      health+api.ts   auth/[...auth]+api.ts   (Better Auth)
       v1/
-        catalog+api.ts  profile+api.ts  stats+api.ts  account+api.ts
-        onboarding/complete+api.ts
-        habits/index+api.ts  habits/[id]+api.ts
-        logs/index+api.ts  logs/batch+api.ts
-        push/register+api.ts
+        catalog  profile  stats  account  onboarding/complete  push/register
+        habits/index  habits/[id]  habits/bulk-delete
+        habits/[id]/notes/index  habits/[id]/notes/[noteId]
+        habits/[id]/reward  habits/[id]/reward/claim
+        logs/index  logs/batch
   src/
-    shared/    schemas/*.ts  tokens.ts  categories.ts  emojis.ts  stats.ts  index.ts
-    server/    db.ts  auth.ts  http.ts (withSession, body, query, json, errors, rateLimit)
-               email/ send.ts  templates/*
+    shared/    schemas/*.ts  tokens.ts  categories.ts  stats.ts  frequency.ts  reward.ts
+               habit-history.ts  timer.ts  timer-live.ts  logs.ts  dates.ts  legal/  (cliente e servidor)
+    server/    db.ts  auth.ts  http.ts (withSession, body, query, json, erros)  mappers.ts
+               services/ habits  logs  notes  rewards  stats  profile  onboarding  account  push  catalog
+               email/ (Resend + templates)  testing/ (banco em memória para testes de rota)
     api/       cliente HTTP tipado (fetch + schemas Zod)
     auth/      authClient (Better Auth)
-    components/ ui/ (Button, Card, Chip, Ring, BarChart, EmojiPicker...)
-    features/  habits/ onboarding/ stats/ notifications/ theme/
-    i18n/      pt-BR.ts en.ts
-    store/     useThemeStore  useOnboardingStore  useHabitsStore  useSyncStore
-    lib/       dates.ts  streak.ts
+    components/ ui/ (Button, Card, Chip, Ring, BarChart, ConfirmDialog...)  layout/
+    features/  auth  habits (inclui timer/ e history/)  notes  onboarding  profile  progress  landing  legal
+    i18n/      pt-BR.ts  en.ts  landing/  legal/
+    store/     theme  onboarding  habits  sync  profile  timer  rewards  notes  snooze  hydration  toast
+    lib/       notifications/ (agendamento, ações, timer, timer ao vivo)  habit-stats.ts  layout-mode.ts  useTheme.tsx
 ```
+**Módulos nativos locais:** `modules/vezzo-live` é importado só pelo cliente (`src/lib/notifications/live.ts`) e nunca por código de servidor. Alterar `modules/` ou o manifest (`app.config.ts`, `withPromotedNotifications`) exige novo build nativo (`bunx expo prebuild --platform android` e `bunx expo run:android`); `expo start` sozinho não basta, e a mudança não vai por OTA (`runtimeVersion` é `appVersion`).
 Exemplo de rota:
 ```ts
 // src/app/api/v1/logs/index+api.ts
@@ -73,7 +80,7 @@ export const PUT = withSession(async ({ userId, body }) => {
 
 ## Navegação (Expo Router)
 - Grupo `(auth)`: sem sessão. `(onboarding)`: sessão e `Profile.onboardingDone = false`. `(tabs)`: sessão e onboarding concluído.
-- Guarda em `src/app/_layout.tsx`: lê `authClient.useSession()` e `useOnboardingStore`; redireciona com `<Redirect />`.
+- Guarda: `resolveGate` (`src/auth/guard.ts`) decide o grupo liberado a partir da sessão, do perfil e do onboarding; `src/auth/GatedStack.tsx` expõe só esse grupo (`Stack.Protected`) e a raiz `index.tsx` encaminha com `<Redirect />`. Na web, `index.web.tsx` é a página de vendas.
 - Abas (bottom bar flutuante, 68 pt): Hoje, Progresso, Hábitos, Perfil.
 - Tela de tema é aberta a partir de Perfil. Detalhe do hábito e sequência abrem em pilha.
 
