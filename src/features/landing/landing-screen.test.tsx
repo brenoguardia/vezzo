@@ -62,7 +62,9 @@ describe("LandingScreen", () => {
     expect(screen.getByRole("radio", { name: "Cor de destaque 3" }).props.accessibilityState).toMatchObject({
       selected: true,
     });
-    useThemeStore.getState().setAccent(DEFAULT_ACCENT);
+    await act(async () => {
+      useThemeStore.getState().setAccent(DEFAULT_ACCENT);
+    });
   });
 
   it("lembrete: concluir, adiar e pular mostram o resultado; tocar de novo desfaz", async () => {
@@ -176,7 +178,9 @@ describe("LandingScreen", () => {
     await render(<LandingScreen />);
     await fireEvent.press(screen.getByRole("radio", { name: "Claro" }));
     expect(useThemeStore.getState().mode).toBe("light");
-    useThemeStore.getState().setMode("system");
+    await act(async () => {
+      useThemeStore.getState().setMode("system");
+    });
   });
 
   it("histórico: marcar e desmarcar dias muda a pontuação e a melhor sequência", async () => {
