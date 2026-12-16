@@ -17,6 +17,7 @@ import { resolveGate, SPLASH_MAX_MS, shouldHideSplash } from "@/auth/guard";
 import { useGateInputs } from "@/auth/useGateInputs";
 import { AppShellSkeleton, Button, Text, ToastHost } from "@/components/ui";
 import { clearHabitData } from "@/features/habits/hydrate";
+import { useTimerRuntime } from "@/features/habits/timer/useTimerRuntime";
 import { useHabitsSync } from "@/features/habits/useHabitsSync";
 import { useNotificationRuntime } from "@/features/habits/useNotificationRuntime";
 import { useT } from "@/i18n/useT";
@@ -64,6 +65,7 @@ function RootLayout() {
   const timezone = useProfileStore((s) => s.profile?.timezone ?? DEFAULT_TIMEZONE);
   useHabitsSync(gate === "tabs", timezone);
   useNotificationRuntime(gate === "tabs");
+  useTimerRuntime(gate === "tabs");
 
   // A splash nativa fica até fontes, sessão e perfil resolverem o gate (sem tela de loading no meio).
   // O limite evita prender o usuário sem rede: depois dele cai no skeleton/erro de sempre.
