@@ -407,4 +407,37 @@ describe("Novo hábito", () => {
     await waitFor(() => expect(mockCreate).toHaveBeenCalled());
     expect(mockCreate.mock.calls[0]?.[0]).toMatchObject({ templateSlug: "beber-agua", name: "Beber água" });
   });
+  it("frequência a cada N dias: escolhe, ajusta e envia o intervalo", async () => {
+    mockCreate.mockResolvedValue(habit("e".repeat(24), { name: "Regar", intervalDays: 4 }));
+    await render(<NewHabit />);
+    await fireEvent.changeText(screen.getByPlaceholderText("Ex.: Ler antes de dormir"), "Regar");
+    await fireEvent.press(screen.getByRole("button", { name: "A cada N dias" }));
+    expect(screen.getByText("3 dias")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Mais um dia" }));
+    expect(screen.getByText("4 dias")).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Salvar" }).props.accessibilityState.disabled).toBe(false),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockCreate.mock.calls[0]?.[0]).toMatchObject({
+      name: "Regar",
+      intervalDays: 4,
+      days: [0, 1, 2, 3, 4, 5, 6],
+    });
+  });
+
+  it("voltar para dias da semana remove o intervalo", async () => {
+    mockCreate.mockResolvedValue(habit("e".repeat(24), { name: "Regar" }));
+    await render(<NewHabit />);
+    await fireEvent.changeText(screen.getByPlaceholderText("Ex.: Ler antes de dormir"), "Regar");
+    await fireEvent.press(screen.getByRole("button", { name: "A cada N dias" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Dias da semana" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Salvar" }).props.accessibilityState.disabled).toBe(false),
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockCreate.mock.calls[0]?.[0]?.intervalDays ?? null).toBeNull();
+  });
 });

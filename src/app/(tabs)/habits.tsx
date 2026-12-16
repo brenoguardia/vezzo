@@ -7,13 +7,12 @@ import { DeleteHabitDialog } from "@/features/habits/DeleteHabitDialog";
 import { EditHabitPanel } from "@/features/habits/EditHabitPanel";
 import { SyncStatus, useLoadingFirst } from "@/features/habits/SyncStatus";
 import { activeHabits } from "@/features/habits/selectors";
+import { habitGoalLine } from "@/features/habits/subtitle";
 import { SettingsShell } from "@/features/profile/SettingsShell";
 import { useLocale } from "@/i18n/useLocale";
 import { useT } from "@/i18n/useT";
 import { useLayoutMode } from "@/lib/useLayoutMode";
 import { useTheme } from "@/lib/useTheme";
-import type { GoalUnit } from "@/shared/categories";
-import { formatGoal } from "@/shared/onboarding";
 import type { HabitDto } from "@/shared/schemas";
 import { useHabitsStore } from "@/store/habits";
 import { useToastStore } from "@/store/toast";
@@ -46,8 +45,7 @@ export default function Habits() {
   const open = (h: HabitDto) =>
     dual ? selectHabit(h.id) : router.push({ pathname: "/habit/[id]", params: { id: h.id } });
   const editing = dual ? active.find((h) => h.id === selectedId) : undefined;
-  const subtitle = (h: HabitDto) =>
-    h.goalUnit === "BOOLEAN" ? t("onboarding.daily") : formatGoal(h.goalValue, h.goalUnit as GoalUnit, locale);
+  const subtitle = (h: HabitDto) => habitGoalLine(h, locale);
 
   // Dual (docs/08): esquerda a lista, direita a edição do hábito selecionado.
   const aside = editing ? (

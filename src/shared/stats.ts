@@ -1,10 +1,13 @@
 // Estatísticas puras (docs/03). Sem acesso a banco nem a relógio.
 import { addDays, diffDays, eachDay, startOfWeek, weekdayIndex, type Ymd } from "./dates";
+import { intervalScheduled, type StatusMap } from "./frequency";
 import type { LogStatus } from "./logs";
 
 export type StatHabit = {
   id: string;
   days: readonly number[];
+  /** "A cada N dias": quando presente, `days` é ignorado e o agendamento depende dos registros. */
+  intervalDays?: number | null;
   /** Data local de criação. */
   createdAt: Ymd;
   /** Data local a partir da qual o hábito deixa de ser agendado. */
@@ -26,27 +29,43 @@ export type DayStats = {
 
 export const MILESTONES = [15, 30, 100] as const;
 
-type LogIndex = Map<string, LogStatus>;
+type LogIndex = { flat: Map<string, LogStatus>; byHabit: Map<string, Map<Ymd, LogStatus>> };
 const key = (habitId: string, date: Ymd) => `${habitId}|${date}`;
 
 function index(logs: readonly StatLog[]): LogIndex {
-  return new Map(logs.map((l) => [key(l.habitId, l.date), l.status]));
+  const byHabit = new Map<string, Map<Ymd, LogStatus>>();
+  for (const l of logs) {
+    const map = byHabit.get(l.habitId) ?? new Map<Ymd, LogStatus>();
+    map.set(l.date, l.status);
+    byHabit.set(l.habitId, map);
+  }
+  return { flat: new Map(logs.map((l) => [key(l.habitId, l.date), l.status])), byHabit };
 }
 
-export function scheduled(habit: StatHabit, date: Ymd): boolean {
+const NO_STATUS: StatusMap = new Map();
+
+/**
+ * O hábito está agendado no dia? Por dias da semana, só depende da data; "a cada N dias" depende dos registros do
+ * hábito (`statuses`, só os dele).
+ */
+export function scheduled(habit: StatHabit, date: Ymd, statuses: StatusMap = NO_STATUS): boolean {
   if (date < habit.createdAt) return false;
   if (habit.archivedOn && date >= habit.archivedOn) return false;
+  if (habit.intervalDays)
+    return intervalScheduled({ createdAt: habit.createdAt, intervalDays: habit.intervalDays }, statuses, date);
   return habit.days.includes(weekdayIndex(date));
 }
+
+const scheduledIdx = (habit: StatHabit, date: Ymd, idx: LogIndex) => scheduled(habit, date, idx.byHabit.get(habit.id));
 
 function dayStatsIdx(habits: readonly StatHabit[], idx: LogIndex, date: Ymd): DayStats {
   let sched = 0;
   let done = 0;
   let skipped = 0;
   for (const habit of habits) {
-    if (!scheduled(habit, date)) continue;
+    if (!scheduledIdx(habit, date, idx)) continue;
     sched += 1;
-    const status = idx.get(key(habit.id, date));
+    const status = idx.flat.get(key(habit.id, date));
     if (status === "DONE") done += 1;
     else if (status === "SKIPPED") skipped += 1;
   }
@@ -146,11 +165,12 @@ export function habitWeekProgress(
   const idx = index(logs);
   const week = eachDay(startOfWeek(anyDateInWeek), addDays(startOfWeek(anyDateInWeek), 6));
   return habits.map((habit) => {
-    const days = week.filter((d) => scheduled(habit, d));
+    // "A cada N dias" não projeta o futuro: um atraso só existe até o dia consultado.
+    const days = week.filter((d) => scheduledIdx(habit, d, idx) && (!habit.intervalDays || d <= anyDateInWeek));
     return {
       habitId: habit.id,
       scheduled: days.length,
-      done: days.filter((d) => idx.get(key(habit.id, d)) === "DONE").length,
+      done: days.filter((d) => idx.flat.get(key(habit.id, d)) === "DONE").length,
     };
   });
 }
