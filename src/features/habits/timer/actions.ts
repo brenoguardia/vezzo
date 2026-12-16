@@ -1,6 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { t } from "@/i18n";
 import { DEFAULT_TIMEZONE } from "@/lib/habit-stats";
+import { syncTimerLive } from "@/lib/notifications/live";
 import { syncTimerNotifications } from "@/lib/notifications/timer";
 import { localDate } from "@/shared/dates";
 import {
@@ -19,10 +20,17 @@ import { useToastStore } from "@/store/toast";
 
 const habitName = (habitId: string) => useHabitsStore.getState().habits.find((h) => h.id === habitId)?.name ?? "";
 
+/** Nome e emoji para a notificação ao vivo; `null` se o hábito não existe mais. */
+export function habitInfo(habitId: string | undefined): { name: string; emoji: string } | null {
+  const habit = habitId ? useHabitsStore.getState().habits.find((h) => h.id === habitId) : undefined;
+  return habit ? { name: habit.name, emoji: habit.emoji } : null;
+}
+
 function apply(next: TimerState | null) {
   useTimerStore.getState().setActive(next);
   const name = next ? habitName(next.habitId) : "";
   void syncTimerNotifications(next, name);
+  syncTimerLive(next, habitInfo(next?.habitId));
 }
 
 /** Inicia o timer do hábito (só há um por vez). O dia que recebe os minutos é o local de início. */
