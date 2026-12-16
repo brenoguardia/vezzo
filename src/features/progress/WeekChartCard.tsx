@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { BarChart, Card, Text } from "@/components/ui";
 import { useToday } from "@/features/habits/useToday";
+import { weekDayDetail } from "@/features/progress/barDetail";
 import { useWeekStats } from "@/features/progress/useWeekStats";
 import { useT } from "@/i18n/useT";
 import { weekdayIndex } from "@/shared/dates";
@@ -22,10 +23,12 @@ export function WeekChartCard() {
         <Text variant="display">{`${Math.round(week.cmp.current.completion * 100)}%`}</Text>
         <BarChart
           accessibilityLabel={t("progress.completion")}
+          hint={t("chart.hint")}
           data={week.days.map((d) => ({
             label: t(`onboarding.daysLetters.${weekdayIndex(d.date)}`),
             value: d.completion,
             highlight: d.date === today,
+            detail: weekDayDetail(t, d),
           }))}
         />
       </Card>

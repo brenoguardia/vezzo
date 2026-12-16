@@ -186,7 +186,11 @@ export const ptBR = {
     syncPending: "Sem conexão: suas alterações serão enviadas assim que possível.",
     syncing: "Sincronizando suas alterações…",
   },
+  chart: { hint: "Toque ou arraste para ver os detalhes." },
   progress: {
+    barDay: "%{label}: %{done} de %{total} hábitos (%{pct})",
+    barMonth: "%{label}: %{pct} de conclusão",
+    barNone: "%{label}: nada agendado",
     title: "Seu progresso",
     week: "Semana",
     month: "Mês",
@@ -284,6 +288,8 @@ export const ptBR = {
     all: "Total",
     chart: "Dia a dia",
     chartLabel: "Progresso diário em %{month}",
+    barDone: "%{date}: meta cumprida",
+    barValue: "%{date}: %{percent} da meta",
   },
   habit: {
     edit: "Editar",

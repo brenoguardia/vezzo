@@ -192,7 +192,11 @@ export const en: Catalog<typeof ptBR> = {
     syncPending: "Offline: your changes will be sent as soon as possible.",
     syncing: "Syncing your changes…",
   },
+  chart: { hint: "Tap or drag to see the details." },
   progress: {
+    barDay: "%{label}: %{done} of %{total} habits (%{pct})",
+    barMonth: "%{label}: %{pct} completion",
+    barNone: "%{label}: nothing scheduled",
     title: "Your progress",
     week: "Week",
     month: "Month",
@@ -290,6 +294,8 @@ export const en: Catalog<typeof ptBR> = {
     all: "Total",
     chart: "Day by day",
     chartLabel: "Daily progress in %{month}",
+    barDone: "%{date}: goal met",
+    barValue: "%{date}: %{percent} of the goal",
   },
   habit: {
     edit: "Edit",
