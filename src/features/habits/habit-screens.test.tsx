@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { createHabit, deleteHabit, unarchiveHabit } from "@/api/habits";
+import { createHabit, deleteHabit, deleteHabits, unarchiveHabit } from "@/api/habits";
 import Habits from "@/app/(tabs)/habits";
 import Today from "@/app/(tabs)/home";
 import Progress from "@/app/(tabs)/progress";
@@ -37,12 +37,19 @@ jest.mock("@/lib/useLayoutMode", () => ({
   useLayoutMode: () => (jest.requireActual("@/lib/layout-mode") as typeof import("@/lib/layout-mode")).layoutInfo(390),
 }));
 jest.mock("@/features/habits/hydrate", () => ({ hydrateHabits: jest.fn() }));
+// A exclusão em lote encerra o timer do hábito removido, o que carrega as notificações do timer.
+jest.mock("@/lib/notifications/timer", () => ({ syncTimerNotifications: jest.fn(async () => {}) }));
+jest.mock("expo-haptics", () => ({
+  notificationAsync: jest.fn(async () => {}),
+  NotificationFeedbackType: { Success: "success", Warning: "warning" },
+}));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
 jest.mock("@/api/logs", () => ({ postLogBatch: jest.fn(() => new Promise(() => {})), fetchLogs: jest.fn() }));
 jest.mock("@/api/habits", () => ({
   createHabit: jest.fn(),
   patchHabit: jest.fn(),
   deleteHabit: jest.fn(),
+  deleteHabits: jest.fn(),
   unarchiveHabit: jest.fn(),
 }));
 jest.mock("@/api/summary", () => ({ fetchHabits: jest.fn(), fetchStats: jest.fn() }));
@@ -55,6 +62,7 @@ jest.mock("@react-native-community/datetimepicker", () => ({
 
 const mockCreate = createHabit as jest.Mock<typeof createHabit>;
 const mockDelete = deleteHabit as jest.Mock<typeof deleteHabit>;
+const mockBulkDelete = deleteHabits as jest.Mock<typeof deleteHabits>;
 const mockUnarchive = unarchiveHabit as jest.Mock<typeof unarchiveHabit>;
 
 const profile: ProfileDto = {
@@ -334,6 +342,73 @@ describe("Excluir hábito", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
     await waitFor(() => expect(mockDelete).toHaveBeenCalledWith(id, true));
     await waitFor(() => expect(useHabitsStore.getState().habits).toHaveLength(0));
+  });
+});
+
+describe("Hábitos · exclusão em lote", () => {
+  const ids = ["1", "2", "3"].map((c) => c.repeat(24));
+  const seed = () =>
+    useHabitsStore
+      .getState()
+      .hydrate(
+        [
+          habit(ids[0] as string, { name: "Ler" }),
+          habit(ids[1] as string, { name: "Correr" }),
+          habit(ids[2] as string, { name: "Yoga", archivedAt: "2026-11-01T00:00:00.000Z" }),
+        ],
+        [],
+      );
+
+  it("seleciona ativos e arquivados, confirma e remove só os escolhidos (com histórico e fila)", async () => {
+    seed();
+    useHabitsStore.getState().applyLog(ids[0] as string, "2026-11-10", { status: "DONE" });
+    mockBulkDelete.mockResolvedValue([ids[0] as string, ids[2] as string]);
+    await render(<Habits />);
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar" }));
+    expect(screen.queryByRole("button", { name: "Novo hábito" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Excluir (0)" }).props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByLabelText(/^Ler\./));
+    await fireEvent.press(screen.getByLabelText(/^Yoga\./));
+    expect(screen.getByText("2 selecionados")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir (2)" }));
+    expect(screen.getByText("Excluir 2 hábitos?")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(mockBulkDelete).toHaveBeenCalledWith([ids[0], ids[2]]));
+    await waitFor(() => expect(useHabitsStore.getState().habits.map((h) => h.name)).toEqual(["Correr"]));
+    expect(Object.keys(useHabitsStore.getState().logs)).toHaveLength(0);
+    expect(useSyncStore.getState().queue).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Excluir (0)" })).toBeNull();
+  });
+
+  it("Selecionar tudo marca todos e Limpar seleção desmarca", async () => {
+    seed();
+    await render(<Habits />);
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar tudo" }));
+    expect(screen.getByText("3 selecionados")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Limpar seleção" }));
+    expect(screen.getByText("0 selecionados")).toBeTruthy();
+  });
+
+  it("Cancelar sai do modo sem excluir", async () => {
+    seed();
+    await render(<Habits />);
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByRole("button", { name: "Novo hábito" })).toBeTruthy();
+    expect(mockBulkDelete).not.toHaveBeenCalled();
+  });
+
+  it("falha do servidor mostra erro e mantém hábitos e seleção", async () => {
+    seed();
+    mockBulkDelete.mockRejectedValue(new Error("offline"));
+    await render(<Habits />);
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Selecionar tudo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir (3)" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Excluir" }));
+    expect(await screen.findByText("Não foi possível excluir. Tente de novo.")).toBeTruthy();
+    expect(useHabitsStore.getState().habits).toHaveLength(3);
   });
 });
 

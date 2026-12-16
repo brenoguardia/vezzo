@@ -112,3 +112,17 @@ export async function removeHabit(db: Db, userId: string, id: string, hard: bool
     await db.habit.update({ where: { id, userId }, data: { archivedAt: new Date() } });
   }
 }
+
+/**
+ * Exclui de vez vários hábitos (com logs e anotações). Ids de outros usuários ou inexistentes são ignorados em
+ * silêncio, sem revelar que existem; devolve só os ids realmente excluídos.
+ */
+export async function removeHabits(db: Db, userId: string, ids: string[]): Promise<string[]> {
+  const unique = [...new Set(ids)];
+  const owned = (await db.habit.findMany({ where: { id: { in: unique }, userId } })).map((h) => h.id);
+  if (owned.length === 0) return [];
+  await db.habitNote.deleteMany({ where: { habitId: { in: owned }, userId } });
+  await db.habitLog.deleteMany({ where: { habitId: { in: owned }, userId } });
+  await db.habit.deleteMany({ where: { id: { in: owned }, userId } });
+  return owned;
+}

@@ -414,6 +414,17 @@ export const ptBR = {
   },
   manage: {
     selectHint: "Selecione um hábito para editar.",
+    select: "Selecionar",
+    cancelSelect: "Cancelar",
+    selectAll: "Selecionar tudo",
+    clearSelection: "Limpar seleção",
+    selectedCount: { one: "%{count} selecionado", other: "%{count} selecionados" },
+    deleteSelected: "Excluir (%{count})",
+    selectRowLabel: "Selecionar %{name}",
+    bulkDeleteTitle: { one: "Excluir %{count} hábito?", other: "Excluir %{count} hábitos?" },
+    bulkDeleteBody:
+      "Os hábitos selecionados, o histórico e as anotações serão apagados para sempre. Não dá para desfazer.",
+    selectingHint: "Escolha os hábitos que deseja excluir.",
     title: "Hábitos",
     active: "Ativos",
     archivedSection: "Arquivados",

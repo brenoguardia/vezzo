@@ -28,6 +28,7 @@ interface HabitsState {
   upsertHabit: (habit: HabitDto) => void;
   archiveHabit: (id: string, archivedAt?: string) => void;
   removeHabit: (id: string) => void;
+  removeHabits: (ids: string[]) => void;
   setScheduledIds: (habitId: string, ids: string[]) => void;
   mergeServerLogs: (logs: LogDto[]) => void;
   clear: () => void;
@@ -99,14 +100,15 @@ export const useHabitsStore = create<HabitsState>()(
           selectedHabitId: s.selectedHabitId === id ? null : s.selectedHabitId,
           habits: s.habits.map((h) => (h.id === id ? { ...h, archivedAt } : h)),
         })),
-      removeHabit: (id) =>
+      removeHabit: (id) => get().removeHabits([id]),
+      removeHabits: (ids) =>
         set((s) => {
-          const { [id]: _ids, ...scheduledIds } = s.scheduledIds;
+          const gone = new Set(ids);
           return {
-            selectedHabitId: s.selectedHabitId === id ? null : s.selectedHabitId,
-            habits: s.habits.filter((h) => h.id !== id),
-            logs: Object.fromEntries(Object.entries(s.logs).filter(([k]) => !k.startsWith(`${id}:`))),
-            scheduledIds,
+            selectedHabitId: s.selectedHabitId && gone.has(s.selectedHabitId) ? null : s.selectedHabitId,
+            habits: s.habits.filter((h) => !gone.has(h.id)),
+            logs: Object.fromEntries(Object.entries(s.logs).filter(([k]) => !gone.has(k.split(":")[0] ?? ""))),
+            scheduledIds: Object.fromEntries(Object.entries(s.scheduledIds).filter(([k]) => !gone.has(k))),
           };
         }),
       setScheduledIds: (habitId, ids) => set((s) => ({ scheduledIds: { ...s.scheduledIds, [habitId]: ids } })),
