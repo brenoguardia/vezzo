@@ -4,8 +4,25 @@ export interface LandingDemoHabit {
   detail: string;
 }
 
+/** Singular e plural; `{count}` é o número. */
+export interface LandingPlural {
+  one: string;
+  other: string;
+}
+
 export interface LandingRow {
-  id: "reminders" | "create" | "interval" | "timer" | "reward" | "streak" | "history" | "notes" | "theme";
+  id:
+    | "reminders"
+    | "create"
+    | "interval"
+    | "timer"
+    | "live"
+    | "reward"
+    | "streak"
+    | "history"
+    | "notes"
+    | "bulk"
+    | "theme";
   title: string;
   body: string;
 }
@@ -155,6 +172,41 @@ export interface LandingCopy {
     pause: string;
     resume: string;
     reset: string;
+    hint: string;
+  };
+  liveDemo: {
+    /** Legenda do cartão ("Atualização ao vivo · Android"). */
+    label: string;
+    emoji: string;
+    name: string;
+    focus: string;
+    paused: string;
+    done: string;
+    start: string;
+    pause: string;
+    resume: string;
+    reset: string;
+    hint: string;
+  };
+  bulkDemo: {
+    title: string;
+    habits: LandingDemoHabit[];
+    select: string;
+    cancel: string;
+    selectAll: string;
+    clearSelection: string;
+    /** `{count}` é o número de hábitos marcados. */
+    selectedCount: LandingPlural;
+    deleteSelected: string;
+    /** `{name}` é o hábito. */
+    rowLabel: string;
+    confirmTitle: LandingPlural;
+    confirmBody: string;
+    confirm: string;
+    keep: string;
+    /** `{count}` hábitos excluídos (a lista ficou vazia). */
+    deleted: LandingPlural;
+    restore: string;
     hint: string;
   };
   themeDemo: {

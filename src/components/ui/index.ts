@@ -13,6 +13,7 @@ export { PasswordField } from "./PasswordField";
 export { ProgressSteps } from "./ProgressSteps";
 export { Ring } from "./Ring";
 export { SegmentedControl } from "./SegmentedControl";
+export { SelectBox } from "./SelectBox";
 export { Skeleton, SkeletonGroup } from "./Skeleton";
 export { Stepper } from "./Stepper";
 export { SwitchRow } from "./SwitchRow";
