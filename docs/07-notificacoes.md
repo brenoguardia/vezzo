@@ -31,6 +31,9 @@ Guardar os identificadores retornados em `useHabitsStore.scheduledIds[habitId]` 
 
 Notificação agregada opcional (segunda, 8h): resumo da semana.
 
+## Hábitos "a cada N dias"
+Em vez de gatilhos semanais, geram **um disparo único por horário**, no próximo vencimento (`nextDue`): hoje, se vencido e o horário ainda não passou; senão amanhã. É agendado como `TIME_INTERVAL` e reagendado a cada registro do hábito (o fingerprint do `useNotificationRuntime` inclui o último registro de cada hábito com intervalo) e sempre que o app abre.
+
 ## Tratamento das ações
 `Notifications.addNotificationResponseReceivedListener` (app em primeiro plano ou aberto) e `Notifications.registerTaskAsync` com `TaskManager` (execução em segundo plano) chamam um único `handleAction(response)`:
 - `COMPLETE`: grava log `DONE` (`value = goalValue`, `source = NOTIFICATION`).
