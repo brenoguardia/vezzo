@@ -22,6 +22,19 @@ describe("liveView", () => {
     const v = liveView(countdown, T0 + min(4));
     expect(v).toMatchObject({ paused: false, startedAt: null, progress: 40 });
     expect(v?.endsAt).toBe(T0 + min(10));
+    // O timer inteiro (10 min) chega a 100% quando a fase termina; é daí que o módulo nativo avança a barra.
+    expect(v?.progressEndsAt).toBe(T0 + min(10));
+  });
+
+  it("intervalos: a barra vai até o fim do timer inteiro, não da fase", () => {
+    const v = liveView(interval, T0 + min(10));
+    expect(v?.endsAt).toBe(T0 + min(25));
+    expect(v?.progressEndsAt).toBe(T0 + min(55));
+  });
+
+  it("cronômetro e pausado: sem avanço automático da barra", () => {
+    expect(liveView(stopwatch, T0 + min(3))?.progressEndsAt).toBeNull();
+    expect(liveView(pauseTimer(countdown, T0 + min(4)), T0 + min(9))?.progressEndsAt).toBeNull();
   });
 
   it("intervalos: foco, depois pausa, com a rodada e o fim da fase atual", () => {
