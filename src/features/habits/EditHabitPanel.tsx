@@ -39,6 +39,7 @@ export function EditHabitPanel({ id, onSaved, onCancel, onRemoved }: Props) {
         goalValue: habit.goalValue,
         goalUnit: habit.goalUnit as GoalUnit,
         days: habit.days,
+        intervalDays: habit.intervalDays ?? null,
         reminders: habit.reminders,
         quickActions: habit.quickActions,
         reward: habit.reward ? { title: habit.reward.title, emoji: habit.reward.emoji, days: habit.reward.days } : null,

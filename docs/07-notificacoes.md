@@ -31,6 +31,8 @@ Guardar os identificadores retornados em `useHabitsStore.scheduledIds[habitId]` 
 
 Notificação agregada opcional (segunda, 8h): resumo da semana.
 
+## Hábitos "a cada N dias"
+Em vez de gatilhos semanais, geram **um disparo único por horário**, no próximo vencimento (`nextDue`): hoje, se vencido e o horário ainda não passou; senão amanhã. É agendado como `TIME_INTERVAL` e reagendado a cada registro do hábito (o fingerprint do `useNotificationRuntime` inclui o último registro de cada hábito com intervalo) e sempre que o app abre.
 ## Avisos do timer
 O timer do hábito (`docs/05-telas.md`, 7c) agenda notificações locais com `data.kind = "timer"`, separadas dos lembretes (`kind = "reminder"`): `rescheduleAll` não as cancela e o timer não mexe nos lembretes. Ao iniciar, pausar, retomar ou voltar ao app, `syncTimerNotifications` cancela as pendentes e agenda os próximos fins de fase (até 4): fim do foco (hora da pausa), fim da pausa (volte ao foco) e timer concluído. Sem permissão, só cancela. Usam o canal `habits` e contam no limite de 64 pendentes do iOS. No Android, sem a permissão de alarmes exatos, o sistema pode atrasar o aviso em até cerca de 45 s.
 

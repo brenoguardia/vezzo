@@ -9,13 +9,15 @@ async function progressOf(db: Db, userId: string, id: string, now: Date): Promis
   const habit = await findOwnedHabit(db, userId, id);
   if (!habit.rewardDays || !habit.rewardStartDate) throw new ApiError("NOT_FOUND", "Este hábito não tem presente.");
   const timeZone = await timezoneOf(db, userId);
+  // "A cada N dias" depende de todo o ciclo, inclusive registros anteriores ao início do presente.
   const logs = await db.habitLog.findMany({
-    where: { habitId: habit.id, userId, date: { gte: habit.rewardStartDate } },
+    where: { habitId: habit.id, userId, ...(habit.intervalDays ? {} : { date: { gte: habit.rewardStartDate } }) },
   });
   return rewardProgress(
     {
       id: habit.id,
       days: habit.days,
+      intervalDays: habit.intervalDays,
       createdAt: localDate(habit.createdAt, timeZone),
       archivedOn: habit.archivedAt ? localDate(habit.archivedAt, timeZone) : null,
       rewardDays: habit.rewardDays,

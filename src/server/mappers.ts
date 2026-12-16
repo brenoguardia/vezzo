@@ -19,6 +19,7 @@ export const toHabitDto = (h: Habit): HabitDto => ({
   goalValue: h.goalValue,
   goalUnit: h.goalUnit,
   days: h.days,
+  intervalDays: h.intervalDays ?? null,
   reminders: h.reminders,
   quickActions: h.quickActions,
   order: h.order,

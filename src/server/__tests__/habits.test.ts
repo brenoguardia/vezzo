@@ -202,3 +202,31 @@ describe("DELETE /v1/habits/:id", () => {
     expect(await db.habitNote.count({ where: { habitId: target.id } })).toBe(0);
   });
 });
+
+describe("intervalDays", () => {
+  const post = (body: unknown) => POST(req("/api/v1/habits", { user: USER_A, method: "POST", body }));
+
+  it("grava e devolve o intervalo; sem ele, vem nulo", async () => {
+    const withInterval = habitDto.parse(
+      await (await post({ ...valid, days: [0, 1, 2, 3, 4, 5, 6], intervalDays: 3 })).json(),
+    );
+    expect(withInterval.intervalDays).toBe(3);
+    const plain = habitDto.parse(await (await post(valid)).json());
+    expect(plain.intervalDays).toBeNull();
+  });
+
+  it("rejeita intervalo fora de 2 a 60", async () => {
+    expect((await post({ ...valid, intervalDays: 1 })).status).toBe(400);
+    expect((await post({ ...valid, intervalDays: 61 })).status).toBe(400);
+    expect((await post({ ...valid, intervalDays: 2.5 })).status).toBe(400);
+  });
+
+  it("PATCH muda e remove o intervalo; o de outro usuário dá 404", async () => {
+    const created = habitDto.parse(await (await post({ ...valid, intervalDays: 3 })).json());
+    const patch = (user: string, body: unknown) =>
+      PATCH(req(`/api/v1/habits/${created.id}`, { user, method: "PATCH", body }), { id: created.id });
+    expect(habitDto.parse(await (await patch(USER_A, { intervalDays: 5 })).json()).intervalDays).toBe(5);
+    expect((await patch(USER_B, { intervalDays: 2 })).status).toBe(404);
+    expect(habitDto.parse(await (await patch(USER_A, { intervalDays: null })).json()).intervalDays).toBeNull();
+  });
+});

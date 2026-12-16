@@ -25,6 +25,7 @@ export async function getStats(db: Db, userId: string, from: string, to: string,
   const habits: StatHabit[] = rows.map((h) => ({
     id: h.id,
     days: h.days,
+    intervalDays: h.intervalDays,
     createdAt: localDate(h.createdAt, timeZone),
     archivedOn: h.archivedAt ? localDate(h.archivedAt, timeZone) : null,
   }));

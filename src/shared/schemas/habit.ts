@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_INTERVAL_DAYS, MIN_INTERVAL_DAYS } from "../frequency";
 import { emoji, goalUnit, hhmm, objectId } from "./common";
 import { rewardDto, rewardInput } from "./reward";
 
@@ -8,6 +9,8 @@ const habitFields = z.object({
   goalValue: z.number().positive(),
   goalUnit,
   days: z.array(z.number().int().min(0).max(6)).min(1),
+  /** "A cada N dias" (contado do último feito); nulo/ausente = dias da semana (`days`). */
+  intervalDays: z.number().int().min(MIN_INTERVAL_DAYS).max(MAX_INTERVAL_DAYS).nullish(),
   reminders: z.array(hhmm).max(5),
   quickActions: z.boolean(),
 });
@@ -53,6 +56,7 @@ export const habitDto = z.object({
   goalValue: z.number(),
   goalUnit,
   days: z.array(z.number()),
+  intervalDays: z.number().nullish(),
   reminders: z.array(z.string()),
   quickActions: z.boolean(),
   order: z.number(),
