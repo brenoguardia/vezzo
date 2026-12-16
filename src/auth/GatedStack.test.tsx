@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { Redirect, Stack } from "expo-router";
-import { act, renderRouter, screen } from "expo-router/testing-library";
+import { act, renderRouter, screen, testRouter } from "expo-router/testing-library";
 import { useSyncExternalStore } from "react";
 import { Text } from "react-native";
 import * as AuthLayout from "@/app/(auth)/_layout";
@@ -101,5 +101,23 @@ describe("GatedStack: troca de gate sem passar por loading", () => {
   it("login de conta nova: login -> onboarding mostra o nome", async () => {
     await startAt("auth");
     await flipTo("onboarding");
+  });
+
+  it("onboarding aberto numa tela interna tem a tela de nome como volta (anchor do layout)", async () => {
+    gate = "onboarding";
+    await renderRouter(routes, { initialUrl: "/goals" });
+    expect(screen.getByText("GOALS")).toBeTruthy();
+    expect(testRouter.canGoBack()).toBe(true);
+    await testRouter.back("/name");
+    expect(screen.getByText("NAME")).toBeTruthy();
+  });
+
+  it("login aberto numa tela interna tem a boas-vindas como volta (anchor do layout)", async () => {
+    gate = "auth";
+    await renderRouter(routes, { initialUrl: "/sign-up" });
+    expect(screen.getByText("SIGN-UP")).toBeTruthy();
+    expect(testRouter.canGoBack()).toBe(true);
+    await testRouter.back("/welcome");
+    expect(screen.getByText("WELCOME")).toBeTruthy();
   });
 });
