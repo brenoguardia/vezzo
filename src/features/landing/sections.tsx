@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui";
 import type { LandingCopy, LandingRow } from "@/i18n/landing";
+import { useLocale } from "@/i18n/useLocale";
 import { useTheme } from "@/lib/useTheme";
-import { STORE_LINKS } from "@/shared/landing";
+import { PROMO_VIDEO, STORE_LINKS } from "@/shared/landing";
 import { LEGAL_CONFIG } from "@/shared/legal/config";
 import { fontFamily, layout } from "@/shared/tokens";
 import { BulkDemo } from "./BulkDemo";
@@ -59,6 +60,27 @@ export function Stores({ copy, center }: { copy: LandingCopy["stores"]; center?:
   );
 }
 
+/** Link para o vídeo promocional; some enquanto `PROMO_VIDEO` não tem URL no idioma atual. */
+function WatchVideo({ label }: { label: string }) {
+  const theme = useTheme();
+  const locale = useLocale();
+  const url = PROMO_VIDEO[locale === "en" ? "en" : "pt-BR"];
+  if (!url) return null;
+  return (
+    <Pressable
+      testID="watch-video"
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => void Linking.openURL(url)}
+      style={({ pressed }) => [styles.watch, { opacity: pressed ? 0.7 : 1 }]}
+    >
+      <Text tone="mute" style={[styles.watchText, { color: theme.acc }]}>
+        {`▶  ${label}`}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function Hero({ copy, wide }: { copy: LandingCopy; wide: boolean }) {
   return (
     <Container style={[styles.hero, wide && styles.heroWide]}>
@@ -70,6 +92,7 @@ export function Hero({ copy, wide }: { copy: LandingCopy; wide: boolean }) {
           {copy.hero.subtitle}
         </Text>
         <Stores copy={copy.stores} />
+        <WatchVideo label={copy.hero.watchVideo} />
       </View>
       <View style={[styles.heroDemo, wide && styles.heroDemoWide]}>
         <TodayDemo copy={copy.demo} />
@@ -282,6 +305,8 @@ const styles = StyleSheet.create({
   container: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", paddingHorizontal: layout.screenMargin },
   center: { justifyContent: "center" },
   stores: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 8 },
+  watch: { minHeight: layout.minTouch, justifyContent: "center", alignSelf: "flex-start" },
+  watchText: { fontFamily: fontFamily.extrabold, fontSize: 18, lineHeight: 24 },
   hero: { paddingTop: 24, paddingBottom: 56, gap: 40 },
   heroWide: { flexDirection: "row", alignItems: "center", gap: 72, paddingTop: 56, paddingBottom: 96 },
   heroText: { gap: 20 },

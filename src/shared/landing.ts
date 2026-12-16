@@ -7,5 +7,14 @@ export const STORE_LINKS: {
   playStore: "https://play.google.com/apps/testing/com.itbuilder.vezzo",
 };
 
+/**
+ * Vídeo promocional (YouTube, "não listado" serve) por idioma. `null` esconde o botão "Assistir ao vídeo" da página
+ * de vendas. O mesmo link vai no Play Console (Presença na loja → Vídeo promocional). Veja `video/README.md`.
+ */
+export const PROMO_VIDEO: { "pt-BR": string | null; en: string | null } = {
+  "pt-BR": null,
+  en: null,
+};
+
 /** URL pública do site (landing, Termos e Privacidade). */
 export const SITE_URL = process.env.EXPO_PUBLIC_API_URL || "https://app.vezzo.cloud";

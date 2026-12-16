@@ -51,7 +51,7 @@ export type Week = [string, string, string, string, string, string, string];
 
 export interface LandingCopy {
   nav: { language: string; theme: string };
-  hero: { title: string; subtitle: string };
+  hero: { title: string; subtitle: string; watchVideo: string };
   demo: {
     greeting: string;
     name: string;

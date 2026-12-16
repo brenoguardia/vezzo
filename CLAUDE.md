@@ -13,6 +13,7 @@ src/server/          SOMENTE servidor: prisma, auth, resend, helpers de rota
 src/...              cliente: api, auth, components, features, i18n, store, lib
 prisma/              schema.prisma e seed
 modules/             módulos nativos locais (Expo Modules API); hoje só `vezzo-live` (timer ao vivo no Android)
+video/               vídeo promocional (Remotion), projeto isolado com `package.json` e `bun.lock` próprios; fora do app, do ESLint e do `tsc` raiz
 ```
 
 ## Regras

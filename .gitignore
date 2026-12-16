@@ -52,3 +52,8 @@ e2e/.shots/
 # Artefatos de build dos módulos nativos locais
 modules/*/android/build/
 modules/*/android/.cxx/
+
+# Vídeo promocional (video/): gravações brutas, clipes convertidos e MP4 renderizados não vão para o Git
+video/raw/
+video/out/
+video/public/clips/

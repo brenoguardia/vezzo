@@ -6,6 +6,7 @@ export const landingPtBR: LandingCopy = {
     title: "Rotina simples, todo dia.",
     subtitle:
       "Crie hábitos, receba lembretes na hora certa e acompanhe sua sequência. Marque como feito direto na notificação.",
+    watchVideo: "Assistir ao vídeo",
   },
   demo: {
     greeting: "Hoje",
