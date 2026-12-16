@@ -7,6 +7,7 @@ import { useHydrationStore } from "@/store/hydration";
 import { useNotesStore } from "@/store/notes";
 import { useRewardsStore } from "@/store/rewards";
 import { syncEpoch, useSyncStore } from "@/store/sync";
+import { useTimerStore } from "@/store/timer";
 
 export const HISTORY_DAYS = 90;
 /** Tentativas de baixar um snapshot que não ficou obsoleto durante o GET. */
@@ -50,5 +51,6 @@ export function clearHabitData() {
   useSyncStore.getState().clear();
   useRewardsStore.getState().clear();
   useNotesStore.getState().clear();
+  useTimerStore.getState().clear();
   useHydrationStore.getState().set("idle");
 }
