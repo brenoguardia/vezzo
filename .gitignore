@@ -48,3 +48,7 @@ e2e/.shots/
 
 # Playwright MCP
 .playwright-mcp/
+
+# Artefatos de build dos módulos nativos locais
+modules/*/android/build/
+modules/*/android/.cxx/

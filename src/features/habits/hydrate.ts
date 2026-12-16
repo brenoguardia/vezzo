@@ -1,6 +1,7 @@
 import { fetchLogs } from "@/api/logs";
 import { fetchHabits } from "@/api/summary";
 import { reportError } from "@/lib/monitoring";
+import { syncTimerLive } from "@/lib/notifications/live";
 import { addDays, localDate } from "@/shared/dates";
 import { useHabitsStore } from "@/store/habits";
 import { useHydrationStore } from "@/store/hydration";
@@ -52,5 +53,6 @@ export function clearHabitData() {
   useRewardsStore.getState().clear();
   useNotesStore.getState().clear();
   useTimerStore.getState().clear();
+  syncTimerLive(null, null);
   useHydrationStore.getState().set("idle");
 }
