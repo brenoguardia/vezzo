@@ -2,6 +2,7 @@ export { BarChart, type BarDatum } from "./BarChart";
 export { Button } from "./Button";
 export { Card } from "./Card";
 export { Chip } from "./Chip";
+export { ConfirmDialog } from "./ConfirmDialog";
 export { DayPills } from "./DayPills";
 export { EmojiField } from "./EmojiField";
 export { EmojiTile } from "./EmojiTile";

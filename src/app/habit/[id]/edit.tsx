@@ -13,7 +13,7 @@ export default function EditHabit() {
         id={id}
         onSaved={() => router.back()}
         onCancel={() => router.back()}
-        onArchived={() => router.dismissTo("/habits")}
+        onRemoved={() => router.dismissTo("/habits")}
       />
     </SafeAreaView>
   );

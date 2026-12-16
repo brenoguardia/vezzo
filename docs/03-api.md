@@ -14,7 +14,7 @@ Erro padrão: `{ "error": { "code": "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_F
 | GET | `/v1/habits` | hábitos ativos (`?includeArchived=true` inclui os arquivados) |
 | POST | `/v1/habits` | cria hábito |
 | PATCH | `/v1/habits/:id` | edita; `{ "archived": false }` desarquiva (volta ao fim dos ativos) |
-| DELETE | `/v1/habits/:id` | arquiva (`?hard=true` exclui) |
+| DELETE | `/v1/habits/:id` | arquiva (`?hard=true` exclui de vez o hábito, os logs e as anotações; o app usa em Editar e em Arquivados, sempre com confirmação) |
 | GET | `/v1/logs?from=YYYY-MM-DD&to=YYYY-MM-DD` | logs do período |
 | PUT | `/v1/logs` | upsert de log (idempotente por `clientId`) |
 | POST | `/v1/logs/batch` | envia fila offline (até 200 itens) |
