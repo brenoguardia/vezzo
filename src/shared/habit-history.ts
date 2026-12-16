@@ -1,11 +1,23 @@
 // Histórico de UM hábito: calendário mensal, pontuação e totais. Funções puras, sem relógio nem rede.
 import { addDays, diffDays, eachDay, startOfWeek, type Ymd } from "./dates";
+import { nextDue, type StatusMap } from "./frequency";
 import type { LogStatus } from "./logs";
 import { type StatHabit, scheduled, streaks } from "./stats";
 
 /** Registro de um dia do hábito (o que o servidor e o store guardam, sem o id). */
 export type HistoryEntry = { status: LogStatus; value: number };
 export type HistoryLogs = ReadonlyMap<Ymd, HistoryEntry>;
+
+// Os status de um mapa de registros são pedidos a cada célula; guarda-se por mapa.
+const statusCache = new WeakMap<HistoryLogs, StatusMap>();
+function statusesOf(logs: HistoryLogs): StatusMap {
+  let statuses = statusCache.get(logs);
+  if (!statuses) {
+    statuses = new Map([...logs].map(([date, e]) => [date, e.status]));
+    statusCache.set(logs, statuses);
+  }
+  return statuses;
+}
 
 /** `YYYY-MM`. */
 export type Month = string;
@@ -36,7 +48,13 @@ export function cellState(habit: StatHabit, logs: HistoryLogs, date: Ymd, today:
   const status = logs.get(date)?.status;
   if (status === "DONE") return "done";
   if (status === "SKIPPED") return "skipped";
-  if (!scheduled(habit, date)) return "off";
+  const statuses = statusesOf(logs);
+  if (habit.intervalDays && date > today) {
+    // Só o próximo vencimento é conhecido; dias depois dele dependem de o hábito ser feito antes.
+    const due = nextDue({ createdAt: habit.createdAt, intervalDays: habit.intervalDays }, statuses);
+    return !habit.archivedOn && date === due ? "upcoming" : "off";
+  }
+  if (!scheduled(habit, date, statuses)) return "off";
   if (date > today) return "upcoming";
   return date === today ? "pending" : "missed";
 }
@@ -73,7 +91,7 @@ export function habitScore(habit: StatHabit, logs: HistoryLogs, today: Ymd): num
   for (const date of eachDay(from, today)) {
     const entry = logs.get(date);
     if (entry?.status === "SKIPPED") continue;
-    if (!scheduled(habit, date) && entry?.status !== "DONE") continue;
+    if (!scheduled(habit, date, statusesOf(logs)) && entry?.status !== "DONE") continue;
     const done = entry?.status === "DONE";
     if (date === today && !done) continue;
     counted.push(done);

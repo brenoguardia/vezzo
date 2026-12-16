@@ -57,6 +57,7 @@ model Habit {
   goalValue  Float
   goalUnit   GoalUnit
   days       Int[]                       // dias da semana agendados
+  intervalDays Int?                      // "a cada N dias" (2 a 60); quando presente, days vale [0..6] e é ignorado
   reminders  String[]                    // "HH:mm" no fuso do usuário
   quickActions Boolean @default(true)    // mostra ações rápidas na notificação
   order      Int      @default(0)

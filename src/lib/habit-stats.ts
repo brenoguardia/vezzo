@@ -10,6 +10,7 @@ export function toStatHabit(habit: HabitDto, timeZone: string): StatHabit {
   return {
     id: habit.id,
     days: habit.days,
+    intervalDays: habit.intervalDays,
     createdAt: localDate(new Date(habit.createdAt), timeZone),
     archivedOn: habit.archivedAt ? localDate(new Date(habit.archivedAt), timeZone) : null,
   };
