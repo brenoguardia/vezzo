@@ -8,6 +8,11 @@ export type LiveModel = {
   endsAt?: number | null;
   /** Progresso de 0 a 100; nulo sem barra. */
   progress?: number | null;
+  /**
+   * Instante em que o progresso chega a 100 (timer com fim e correndo). O módulo avança a barra linearmente de
+   * `progress` (agora) até aí, reenviando a notificação; sem isso a barra fica parada no valor inicial.
+   */
+  progressEndsAt?: number | null;
   /** Texto curto para a Now Bar / chip de status. */
   shortText?: string | null;
   /** Link aberto ao tocar; sem ele, abre o app. */

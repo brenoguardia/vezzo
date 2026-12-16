@@ -31,6 +31,7 @@ export function syncTimerLive(
       startedAt: view.startedAt,
       endsAt: view.endsAt,
       progress: view.progress,
+      progressEndsAt: view.progressEndsAt,
       shortText: phase,
       deepLink: createURL(`/habit/${state.habitId}/timer`),
       channelName: t("timer.running"),

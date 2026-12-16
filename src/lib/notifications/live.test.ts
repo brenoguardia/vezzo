@@ -29,6 +29,7 @@ describe("syncTimerLive", () => {
       startedAt: null,
       endsAt: T0 + min(25),
       progress: 9,
+      progressEndsAt: T0 + min(115),
       shortText: "Foco",
       deepLink: "vezzo://habit/h1/timer",
       channelName: "Timer em andamento",
@@ -44,6 +45,7 @@ describe("syncTimerLive", () => {
       startedAt: T0,
       endsAt: null,
       progress: null,
+      progressEndsAt: null,
       timeoutAfterMs: null,
     });
   });
