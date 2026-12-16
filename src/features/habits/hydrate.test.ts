@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { HabitDto, LogDto } from "@/shared/schemas";
+import { startTimer } from "@/shared/timer";
 import { useHabitsStore } from "@/store/habits";
 import { useHydrationStore } from "@/store/hydration";
 import { useSyncStore } from "@/store/sync";
+import { useTimerStore } from "@/store/timer";
 import { clearHabitData, hydrateHabits } from "./hydrate";
 
 const mockHabits = jest.fn<() => Promise<HabitDto[]>>();
@@ -13,6 +15,7 @@ jest.mock("@/api/logs", () => ({
   fetchLogs: (from: string, to: string) => mockLogs(from, to),
   postLogBatch: (items: unknown[]) => mockPost(items),
 }));
+jest.mock("@/lib/notifications/timer", () => ({ syncTimerNotifications: jest.fn(async () => {}) }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
 
 const habit = { id: "507f1f77bcf86cd799439011", name: "Água", goalValue: 1, goalUnit: "BOOLEAN" } as HabitDto;
@@ -53,6 +56,36 @@ describe("hydrateHabits", () => {
     expect(await hydrateHabits("UTC")).toBe(false);
     expect(useHabitsStore.getState().habits).toEqual([habit]);
     expect(useHydrationStore.getState().status).toBe("error");
+  });
+});
+
+describe("timer órfão", () => {
+  const timerOf = (habitId: string) => startTimer(habitId, DAY, { mode: "stopwatch" }, 1000);
+
+  it("descarta o timer em andamento de um hábito que não existe mais no servidor", async () => {
+    useTimerStore.setState({ active: timerOf("507f1f77bcf86cd799439fff") });
+    mockHabits.mockResolvedValue([habit]);
+    mockLogs.mockResolvedValue([]);
+    await hydrateHabits("UTC", NOW);
+    expect(useTimerStore.getState().active).toBeNull();
+  });
+
+  it("mantém o timer de um hábito que ainda existe", async () => {
+    const active = timerOf(habit.id);
+    useTimerStore.setState({ active });
+    mockHabits.mockResolvedValue([habit]);
+    mockLogs.mockResolvedValue([]);
+    await hydrateHabits("UTC", NOW);
+    expect(useTimerStore.getState().active).toEqual(active);
+  });
+
+  it("offline: não descarta nada (o cache pode estar certo)", async () => {
+    const active = timerOf("507f1f77bcf86cd799439fff");
+    useTimerStore.setState({ active });
+    mockHabits.mockRejectedValue(new Error("offline"));
+    mockLogs.mockResolvedValue([]);
+    await hydrateHabits("UTC", NOW);
+    expect(useTimerStore.getState().active).toEqual(active);
   });
 });
 
