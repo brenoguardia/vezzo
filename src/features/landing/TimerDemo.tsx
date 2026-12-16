@@ -37,7 +37,7 @@ export function TimerDemo({ copy }: { copy: LandingCopy["timerDemo"] }) {
   const label = finished ? copy.done : running ? copy.focus : elapsed > 0 ? copy.paused : copy.ready;
 
   return (
-    <DemoShell hint={copy.hint}>
+    <DemoShell hint={copy.hint} testID="timer-demo">
       <View style={styles.center}>
         <Ring progress={1 - remaining / TOTAL} size={200} strokeWidth={12} accessibilityLabel={label}>
           <Text testID="timer-clock" style={[styles.clock, { color: theme.ink }]}>
