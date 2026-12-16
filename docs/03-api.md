@@ -51,6 +51,7 @@ export const habitInput = z.object({
   goalValue: z.number().positive(),
   goalUnit,
   days: z.array(z.number().int().min(0).max(6)).min(1),
+  intervalDays: z.number().int().min(2).max(60).nullish(), // "a cada N dias"; null remove
   reminders: z.array(hhmm).max(5).default([]),
   quickActions: z.boolean().default(true),
 });
@@ -81,7 +82,7 @@ export const resetPasswordInput = z.object({ password: passwordRule, confirm: z.
 `isSingleEmoji`: usar `Intl.Segmenter` (1 grafema) combinado com `/\p{Extended_Pictographic}/u`.
 
 ## Lógica de estatísticas (pura, em `src/shared/stats.ts`, com testes)
-- `scheduled(habit, date)`: `habit.days` contém o dia da semana de `date` e `date >= createdAt`.
+- `scheduled(habit, date, statuses?)`: `habit.days` contém o dia da semana de `date` e `date >= createdAt`. Com `intervalDays` (`src/shared/frequency.ts`), depende dos registros do hábito: o dia vence em último feito/pulado + N (sem registro, na criação) e segue agendado, como atraso, até ser feito ou pulado. Dia com registro conta como agendado, então fazer antes do prazo cumpre o dia e reinicia o ciclo a partir dele. O limite de 60 dias garante que o último feito cabe na janela de 90 dias que o cliente guarda; o servidor usa todos os registros.
 - `dayCompletion(date)`: `feitos / agendados` (ignora `SKIPPED` no denominador). Anel da home: `feitos/agendados` do dia.
 - `weekCompletion`: média ponderada por hábitos agendados na semana (segunda a domingo), contando só os dias até hoje: dias que ainda não chegaram não entram no denominador. Exibida como "78%" com variação vs semana anterior, medida no mesmo trecho (segunda até o mesmo dia da semana). Mês e ano seguem a mesma regra (dias futuros ficam de fora).
 - Dia cumprido: `agendados > 0` e todos concluídos. Dia sem hábitos agendados não quebra nem soma.

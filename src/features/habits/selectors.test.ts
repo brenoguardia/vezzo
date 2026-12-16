@@ -48,3 +48,26 @@ describe("activeHabits", () => {
     expect(activeHabits([mk("a"), mk("b", { archivedAt: "x" })]).map((h) => h.id)).toEqual(["a"]);
   });
 });
+
+describe("todayItems · a cada N dias", () => {
+  const every3 = mk("rega", { intervalDays: 3, createdAt: "2026-11-01T12:00:00.000Z" });
+  const done = (date: string) => ({ [`rega:${date}`]: { value: 1, status: "DONE" as const } });
+
+  it("só aparece no dia do vencimento (ou depois, atrasado)", () => {
+    expect(todayItems([every3], done("2026-11-08"), "2026-11-09", "UTC")).toHaveLength(0);
+    expect(todayItems([every3], done("2026-11-08"), "2026-11-10", "UTC")).toHaveLength(0);
+    expect(todayItems([every3], done("2026-11-08"), "2026-11-11", "UTC")).toHaveLength(1);
+    expect(todayItems([every3], done("2026-11-08"), "2026-11-12", "UTC")).toHaveLength(1);
+  });
+
+  it("feito hoje antes do prazo continua na lista do dia, como cumprido", () => {
+    const items = todayItems([every3], done("2026-11-09"), "2026-11-09", "UTC");
+    expect(items).toHaveLength(1);
+    expect(items[0]?.log?.status).toBe("DONE");
+  });
+
+  it("o resumo do dia conta só os hábitos que vencem", () => {
+    const summary = todaySummary([every3, mk("agua")], done("2026-11-08"), "2026-11-09", "UTC");
+    expect(summary.scheduled).toBe(1);
+  });
+});

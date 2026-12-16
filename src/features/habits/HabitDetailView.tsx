@@ -20,6 +20,7 @@ import { currentStreak } from "@/shared/stats";
 import { layout } from "@/shared/tokens";
 import { useHabitsStore } from "@/store/habits";
 import { useProfileStore } from "@/store/profile";
+import { habitGoalLine } from "./subtitle";
 
 /** Detalhe do hábito (docs/05, tela 7): progresso do dia, adição rápida, 4 semanas, sequência e lembretes. */
 export function HabitDetailView({ id }: { id: string | undefined }) {
@@ -68,7 +69,7 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
             {habit.name}
           </Text>
           <Text variant="caption" tone="mute">
-            {numeric ? formatGoal(habit.goalValue, unit, locale) : t("onboarding.daily")}
+            {habitGoalLine(habit, locale)}
           </Text>
         </View>
         <Pressable

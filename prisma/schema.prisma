@@ -82,6 +82,7 @@ model Habit {
   goalValue    Float
   goalUnit     GoalUnit
   days         Int[]
+  intervalDays Int?
   reminders    String[]
   quickActions Boolean    @default(true)
   order        Int        @default(0)

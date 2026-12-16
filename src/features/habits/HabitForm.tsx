@@ -9,6 +9,7 @@ import { dayLetters, dayNames } from "@/features/onboarding/locale";
 import { useLocale } from "@/i18n/useLocale";
 import { useT } from "@/i18n/useT";
 import { CATEGORIES, GOAL_UNITS, type GoalUnit } from "@/shared/categories";
+import { MAX_INTERVAL_DAYS, MIN_INTERVAL_DAYS } from "@/shared/frequency";
 import { defaultsOf, formatGoal, isTemplateApplied, stepGoal, stepSize, templateName } from "@/shared/onboarding";
 import { habitCreate } from "@/shared/schemas";
 import { RewardFields } from "./RewardFields";
@@ -22,10 +23,14 @@ export const BLANK_HABIT: HabitFormValues = {
   goalValue: 1,
   goalUnit: "BOOLEAN",
   days: [0, 1, 2, 3, 4, 5, 6],
+  intervalDays: null,
   reminders: [],
   quickActions: true,
   reward: null,
 };
+
+const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+const DEFAULT_INTERVAL = 3;
 
 interface Props {
   defaultValues?: HabitFormValues;
@@ -52,6 +57,7 @@ export function HabitForm({ defaultValues = BLANK_HABIT, showTemplates, onSubmit
   const goal = useWatch({ control, name: "goalValue" });
   const step = stepSize(unit);
   const [templateSlug, name, emoji] = useWatch({ control, name: ["templateSlug", "name", "emoji"] });
+  const interval = useWatch({ control, name: "intervalDays" });
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -152,25 +158,51 @@ export function HabitForm({ defaultValues = BLANK_HABIT, showTemplates, onSubmit
           <Text variant="label" tone="mute">
             {t("habit.frequency")}
           </Text>
-          <Controller
-            control={control}
-            name="days"
-            render={({ field, fieldState }) => (
-              <>
-                <DayPills
-                  labels={dayLetters(t)}
-                  accessibilityLabels={dayNames(t)}
-                  value={field.value}
-                  onChange={field.onChange}
+          <View style={styles.chips}>
+            <Chip label={t("habit.freqWeekdays")} selected={!interval} onPress={() => apply({ intervalDays: null })} />
+            <Chip
+              label={t("habit.freqInterval")}
+              selected={!!interval}
+              onPress={() => apply({ intervalDays: interval || DEFAULT_INTERVAL, days: EVERY_DAY })}
+            />
+          </View>
+          {interval ? (
+            <>
+              <Card radius={16} padding={14} style={styles.goal}>
+                <Text variant="bodyStrong">{t("habit.intervalLabel")}</Text>
+                <Stepper
+                  value={t("habit.intervalEvery", { count: interval })}
+                  decrementLabel={t("habit.intervalDecrease")}
+                  incrementLabel={t("habit.intervalIncrease")}
+                  onDecrement={() => apply({ intervalDays: Math.max(MIN_INTERVAL_DAYS, interval - 1) })}
+                  onIncrement={() => apply({ intervalDays: Math.min(MAX_INTERVAL_DAYS, interval + 1) })}
                 />
-                {fieldState.error ? (
-                  <Text variant="caption" tone="danger" accessibilityRole="alert">
-                    {t("habit.daysRequired")}
-                  </Text>
-                ) : null}
-              </>
-            )}
-          />
+              </Card>
+              <Text variant="caption" tone="mute">
+                {t("habit.intervalHint")}
+              </Text>
+            </>
+          ) : (
+            <Controller
+              control={control}
+              name="days"
+              render={({ field, fieldState }) => (
+                <>
+                  <DayPills
+                    labels={dayLetters(t)}
+                    accessibilityLabels={dayNames(t)}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                  {fieldState.error ? (
+                    <Text variant="caption" tone="danger" accessibilityRole="alert">
+                      {t("habit.daysRequired")}
+                    </Text>
+                  ) : null}
+                </>
+              )}
+            />
+          )}
         </View>
 
         <View style={styles.block}>

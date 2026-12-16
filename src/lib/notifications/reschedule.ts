@@ -9,13 +9,14 @@ import {
 import { i18n } from "@/i18n";
 import { DEFAULT_TIMEZONE, toStatHabit, toStatLogs } from "@/lib/habit-stats";
 import { localDate } from "@/shared/dates";
+import type { LogStatus } from "@/shared/logs";
 import { currentStreak } from "@/shared/stats";
 import { useHabitsStore } from "@/store/habits";
 import { useProfileStore } from "@/store/profile";
 import { useSnoozeStore } from "@/store/snooze";
 import { motivationalBody, reminderTitle } from "./body";
 import { ensureChannel, HABITS_CHANNEL } from "./permission";
-import { planReminders } from "./schedule";
+import { minutesUntil, planReminders } from "./schedule";
 import { HABIT_REMINDER, registerCategory } from "./setup";
 
 export const KIND_REMINDER = "reminder";
@@ -56,9 +57,17 @@ async function run(): Promise<void> {
 
   const timeZone = profile?.timezone ?? DEFAULT_TIMEZONE;
   const now = new Date();
-  const plans = planReminders(habits, { today: localDate(now, timeZone), minute: minuteOfDay(now, timeZone) });
-  const locale = i18n.locale === "en" ? "en" : "pt-BR";
   const statLogs = toStatLogs(logs);
+  const statuses = new Map<string, Map<string, LogStatus>>();
+  for (const l of statLogs) statuses.set(l.habitId, (statuses.get(l.habitId) ?? new Map()).set(l.date, l.status));
+  const nowMinute = minuteOfDay(now, timeZone);
+  const plans = planReminders(
+    habits,
+    { today: localDate(now, timeZone), minute: nowMinute, timeZone },
+    undefined,
+    (id) => statuses.get(id) ?? new Map(),
+  );
+  const locale = i18n.locale === "en" ? "en" : "pt-BR";
   const today = localDate(now, timeZone);
   const byHabit = new Map(habits.map((h) => [h.id, h]));
   const ids = new Map<string, string[]>();
@@ -79,13 +88,20 @@ async function run(): Promise<void> {
         categoryIdentifier: plan.quickActions ? HABIT_REMINDER : undefined,
         data: { kind: KIND_REMINDER, habitId: habit.id },
       },
-      trigger: {
-        type: SchedulableTriggerInputTypes.WEEKLY,
-        weekday: plan.weekday,
-        hour: plan.hour,
-        minute: plan.minute,
-        channelId: HABITS_CHANNEL,
-      },
+      trigger: plan.date
+        ? {
+            // Vencimento de "a cada N dias": disparo único, contado em segundos a partir de agora.
+            type: SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: Math.max(60, minutesUntil(plan, today, nowMinute) * 60 - now.getSeconds()),
+            channelId: HABITS_CHANNEL,
+          }
+        : {
+            type: SchedulableTriggerInputTypes.WEEKLY,
+            weekday: plan.weekday,
+            hour: plan.hour,
+            minute: plan.minute,
+            channelId: HABITS_CHANNEL,
+          },
     });
     ids.set(habit.id, [...(ids.get(habit.id) ?? []), id]);
   }

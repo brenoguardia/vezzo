@@ -11,11 +11,37 @@ import { useProfileStore } from "@/store/profile";
 
 configureNotificationHandler();
 
-/** Só o que muda lembretes: nome, meta, dias, horários, ações rápidas e arquivamento. */
-const scheduleFingerprint = (habits: ReturnType<typeof useHabitsStore.getState>["habits"]) =>
-  JSON.stringify(
-    habits.map((h) => [h.id, h.name, h.goalValue, h.goalUnit, h.days, h.reminders, h.quickActions, h.archivedAt]),
-  );
+type StoreState = ReturnType<typeof useHabitsStore.getState>;
+
+/** Último dia com registro de cada hábito "a cada N dias": registrar muda o próximo vencimento. */
+const lastLogs = (state: StoreState) =>
+  state.habits
+    .filter((h) => h.intervalDays)
+    .map((h) => {
+      const prefix = `${h.id}:`;
+      return Object.keys(state.logs)
+        .filter((k) => k.startsWith(prefix))
+        .map((k) => `${k}=${state.logs[k]?.status}`)
+        .sort()
+        .at(-1);
+    });
+
+/** Só o que muda lembretes: nome, meta, dias, intervalo, horários, ações rápidas, arquivamento e último registro. */
+const scheduleFingerprint = (state: StoreState) =>
+  JSON.stringify([
+    state.habits.map((h) => [
+      h.id,
+      h.name,
+      h.goalValue,
+      h.goalUnit,
+      h.days,
+      h.intervalDays,
+      h.reminders,
+      h.quickActions,
+      h.archivedAt,
+    ]),
+    lastLogs(state),
+  ]);
 
 /**
  * Liga as notificações (docs/07) enquanto há sessão e onboarding concluído: categoria, ações em primeiro e
@@ -24,7 +50,7 @@ const scheduleFingerprint = (habits: ReturnType<typeof useHabitsStore.getState>[
 export function useNotificationRuntime(enabled: boolean) {
   const locale = useLocale();
   const timeZone = useProfileStore((s) => s.profile?.timezone);
-  const fingerprint = useHabitsStore((s) => scheduleFingerprint(s.habits));
+  const fingerprint = useHabitsStore(scheduleFingerprint);
 
   useEffect(() => {
     if (!enabled) return;

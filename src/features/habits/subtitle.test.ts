@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { setLocale } from "@/i18n";
 import type { HabitDto } from "@/shared/schemas";
-import { habitSubtitle } from "./subtitle";
+import { habitGoalLine, habitSubtitle } from "./subtitle";
 
 const habit = (over: Partial<HabitDto>): HabitDto => ({
   id: "a",
@@ -38,5 +38,22 @@ describe("habitSubtitle", () => {
   });
   it("pulado", () => {
     expect(habitSubtitle(habit({}), { value: 0, status: "SKIPPED" }, "pt-BR", "UTC")).toBe("Pulado");
+  });
+});
+
+describe("habitSubtitle · a cada N dias", () => {
+  it("hábito de sim/não mostra a frequência em vez de Diário", () => {
+    const h = habit({ goalUnit: "BOOLEAN", goalValue: 1, intervalDays: 3 });
+    expect(habitSubtitle(h, undefined, "pt-BR", "UTC")).toBe("A cada 3 dias");
+    setLocale("en");
+    expect(habitSubtitle(h, undefined, "en", "UTC")).toBe("Every 3 days");
+  });
+});
+
+describe("habitGoalLine", () => {
+  it("meta com frequência, e só a meta sem intervalo", () => {
+    expect(habitGoalLine(habit({ intervalDays: 2 }), "pt-BR")).toBe("2,5 L · A cada 2 dias");
+    expect(habitGoalLine(habit({}), "pt-BR")).toBe("2,5 L");
+    expect(habitGoalLine(habit({ goalUnit: "BOOLEAN", goalValue: 1 }), "pt-BR")).toBe("Sim ou não");
   });
 });
