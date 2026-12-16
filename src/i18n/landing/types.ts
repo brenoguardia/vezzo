@@ -5,7 +5,7 @@ export interface LandingDemoHabit {
 }
 
 export interface LandingRow {
-  id: "reminders" | "create" | "reward" | "streak" | "notes" | "theme";
+  id: "reminders" | "create" | "interval" | "timer" | "reward" | "streak" | "history" | "notes" | "theme";
   title: string;
   body: string;
 }
@@ -116,6 +116,45 @@ export interface LandingCopy {
     milestone: string;
     /** `{n}` e `{target}`. */
     progress: string;
+    hint: string;
+  };
+  historyDemo: {
+    /** Mês de exemplo, já escrito ("Novembro de 2026"). */
+    month: string;
+    scoreLabel: string;
+    bestLabel: string;
+    /** `{n}` é o dia do mês. */
+    dayLabel: string;
+    hint: string;
+  };
+  intervalDemo: {
+    emoji: string;
+    name: string;
+    /** `{n}` é o intervalo em dias. */
+    every: string;
+    /** `{n}` é o dia da demo. */
+    dayLabel: string;
+    dueToday: string;
+    /** `{n}` dias até o vencimento / de atraso. */
+    dueIn: string;
+    dueInOne: string;
+    late: string;
+    lateOne: string;
+    markDone: string;
+    nextDay: string;
+    hint: string;
+  };
+  timerDemo: {
+    ready: string;
+    focus: string;
+    paused: string;
+    done: string;
+    /** `{n}` são os minutos registrados. */
+    logged: string;
+    start: string;
+    pause: string;
+    resume: string;
+    reset: string;
     hint: string;
   };
   themeDemo: {

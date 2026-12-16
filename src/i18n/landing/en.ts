@@ -34,7 +34,7 @@ export const landingEn: LandingCopy = {
   steps: {
     title: "How it works",
     items: [
-      { title: "Create your habits", body: "In a few taps, with a goal and days of the week." },
+      { title: "Create your habits", body: "In a few taps, with a goal and days of the week or every N days." },
       { title: "Get the reminder", body: "At the right time, with actions right in the notification." },
       { title: "Follow your streak", body: "Watch your day, week and history grow." },
     ],
@@ -51,6 +51,16 @@ export const landingEn: LandingCopy = {
       body: "Pick an emoji, a goal and the days of the week. From a glass of water to a workout, the pace is yours.",
     },
     {
+      id: "interval",
+      title: "At your own pace, not just by weekday",
+      body: "Watering plants, changing a filter, a monthly review: pick “every N days”. Did it early? Vezzo restarts the count from that day.",
+    },
+    {
+      id: "timer",
+      title: "Stopwatch, countdown and intervals",
+      body: "On habits measured in minutes, start a focus timer. When it ends, the minutes log themselves, even with the app closed.",
+    },
+    {
       id: "reward",
       title: "Give yourself a gift",
       body: "Set a no-miss goal and the gift you want to earn by reaching it. Vezzo shows how far you have left and celebrates with you.",
@@ -61,8 +71,13 @@ export const landingEn: LandingCopy = {
       body: "Count consecutive days, follow your weekly summary and the history of the last 4 weeks.",
     },
     {
+      id: "history",
+      title: "A calendar and score for every habit",
+      body: "See month by month what you completed, your score, your best streak and the totals for the week, month and year.",
+    },
+    {
       id: "notes",
-      title: "Your history, as a timeline",
+      title: "Your notes, as a timeline",
       body: "Jot down how each day went for a habit and read it all later, from newest to oldest.",
     },
     {
@@ -144,6 +159,39 @@ export const landingEn: LandingCopy = {
     progress: "{n}/{target}",
     hint: "Tap the days of the week and watch the streak change.",
   },
+  historyDemo: {
+    month: "November 2026",
+    scoreLabel: "score",
+    bestLabel: "best streak",
+    dayLabel: "Day {n} of the month",
+    hint: "Tap days to check or uncheck them and watch the score change.",
+  },
+  intervalDemo: {
+    emoji: "🪴",
+    name: "Water the plants",
+    every: "Every {n} days",
+    dayLabel: "Day {n}",
+    dueToday: "Due today",
+    dueIn: "Next in {n} days",
+    dueInOne: "Next tomorrow",
+    late: "{n} days late",
+    lateOne: "1 day late",
+    markDone: "Done today",
+    nextDay: "Skip a day",
+    hint: "Check it before it is due and watch the count restart from that day.",
+  },
+  timerDemo: {
+    ready: "Ready",
+    focus: "Focus",
+    paused: "Paused",
+    done: "Done",
+    logged: "{n} min logged to the habit",
+    start: "Start",
+    pause: "Pause",
+    resume: "Resume",
+    reset: "Restart",
+    hint: "Time runs faster here, just so you can see the ring empty.",
+  },
   themeDemo: {
     modeLabel: "Appearance",
     modes: { dark: "Dark", light: "Light", system: "System" },
@@ -155,6 +203,10 @@ export const landingEn: LandingCopy = {
   also: {
     title: "Also",
     items: [
+      {
+        title: "Archive or delete",
+        body: "Pausing a habit? Archive it. Done with it? Delete it, history included, after confirming.",
+      },
       { title: "Works offline", body: "Check things off without internet. Everything syncs when you are back online." },
       { title: "Built for any screen", body: "Two-column layout on iPad and foldables." },
       { title: "English and Portuguese", body: "The app follows your phone's language." },

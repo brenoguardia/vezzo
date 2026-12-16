@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { i18n } from "@/i18n";
 import { STORE_LINKS } from "@/shared/landing";
@@ -116,7 +116,7 @@ describe("LandingScreen", () => {
   it("apresenta o presente por meta e as anotações como funções", async () => {
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: "Dê a si mesmo um presente" })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Seu histórico, em linha do tempo" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Suas anotações, em linha do tempo" })).toBeTruthy();
   });
 
   it("presente: concluir o dia avança, perder um dia recomeça e cumprir permite resgatar", async () => {
@@ -177,6 +177,61 @@ describe("LandingScreen", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "Claro" }));
     expect(useThemeStore.getState().mode).toBe("light");
     useThemeStore.getState().setMode("system");
+  });
+
+  it("histórico: marcar e desmarcar dias muda a pontuação e a melhor sequência", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("history-score").props.children).toBe("80%");
+    expect(screen.getByTestId("history-best").props.children).toBe(6);
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Dia 4 do mês" })); // preenche o buraco
+    expect(screen.getByTestId("history-best").props.children).toBe(9);
+    expect(screen.getByTestId("history-score").props.children).toBe("84%");
+    await fireEvent.press(screen.getByRole("checkbox", { name: "Dia 4 do mês" }));
+    expect(screen.getByTestId("history-score").props.children).toBe("80%");
+    // Dias que ainda não aconteceram não podem ser marcados.
+    expect(screen.getByRole("checkbox", { name: "Dia 28 do mês" }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  it("a cada N dias: o prazo recomeça a partir do último feito, e o atraso aparece", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("interval-status").props.children).toBe("Vence hoje");
+    await fireEvent.press(screen.getByRole("button", { name: "Feito hoje" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Próximo em 3 dias");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Feito hoje" })); // antes do prazo
+    expect(screen.getByTestId("interval-status").props.children).toBe("Próximo em 3 dias");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Vence hoje");
+    await fireEvent.press(screen.getByRole("button", { name: "Passar um dia" }));
+    expect(screen.getByTestId("interval-status").props.children).toBe("Atrasado há 1 dia");
+  });
+
+  it("timer: começa, pausa, retoma e registra os minutos ao zerar", async () => {
+    jest.useFakeTimers();
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("timer-clock").props.children).toBe("25:00");
+    await fireEvent.press(screen.getByRole("button", { name: "Começar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("24:00");
+    await fireEvent.press(screen.getByRole("button", { name: "Pausar" }));
+    expect(screen.getByRole("button", { name: "Retomar" })).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("24:00");
+    await fireEvent.press(screen.getByRole("button", { name: "Retomar" }));
+    await act(async () => {
+      jest.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByTestId("timer-clock").props.children).toBe("00:00");
+    expect(screen.getByText("25 min registrados no hábito")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Recomeçar" }));
+    expect(screen.getByTestId("timer-clock").props.children).toBe("25:00");
+    jest.useRealTimers();
   });
 
   it("o botão de idioma alterna pt-BR e en", async () => {
