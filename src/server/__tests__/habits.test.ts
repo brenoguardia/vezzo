@@ -183,4 +183,22 @@ describe("DELETE /v1/habits/:id", () => {
     expect(await db.habit.count()).toBe(0);
     expect(await db.habitLog.count()).toBe(0);
   });
+
+  it("com ?hard=true apaga também as anotações e preserva os dados de outros hábitos e usuários", async () => {
+    const target = await seedHabit(USER_A);
+    const sameUser = await seedHabit(USER_A);
+    const other = await seedHabit(USER_B);
+    for (const h of [target, sameUser, other]) {
+      const userId = h === other ? USER_B : USER_A;
+      await db.habitLog.create({ data: { habitId: h.id, userId, date: "2026-11-01" } });
+      await db.habitNote.create({ data: { habitId: h.id, userId, date: "2026-11-01", text: "nota" } });
+    }
+    const res = await DELETE(req("/x?hard=true", { user: USER_A, method: "DELETE" }), { id: target.id as string });
+    expect(res.status).toBe(200);
+    expect(await db.habit.findUnique({ where: { id: target.id } })).toBeNull();
+    expect(await db.habit.count()).toBe(2);
+    expect(await db.habitLog.count()).toBe(2);
+    expect(await db.habitNote.count()).toBe(2);
+    expect(await db.habitNote.count({ where: { habitId: target.id } })).toBe(0);
+  });
 });

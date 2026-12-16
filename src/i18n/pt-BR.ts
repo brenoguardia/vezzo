@@ -236,6 +236,13 @@ export const ptBR = {
     archived: "Arquivado",
     unarchive: "Desarquivar",
     unarchiveError: "Não foi possível desarquivar. Tente de novo.",
+    delete: "Excluir hábito",
+    deleteTitle: "Excluir “%{name}”?",
+    deleteBody:
+      "O hábito, o histórico e as anotações serão apagados para sempre. Para guardar o histórico, arquive o hábito.",
+    deleteConfirm: "Excluir",
+    deleteCancel: "Cancelar",
+    deleteError: "Não foi possível excluir. Tente de novo.",
     notFound: "Hábito não encontrado.",
     addAmount: "+ %{amount}",
     units: {
