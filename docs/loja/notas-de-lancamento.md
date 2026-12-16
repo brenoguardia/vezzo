@@ -2,6 +2,22 @@
 
 Campo "O que há de novo" (≤ 500 caracteres por idioma). Mais recente primeiro.
 
+## 1.3.1 · Gráficos interativos
+
+### pt-BR (221 caracteres)
+```
+Melhorias e correções:
+📊 Os gráficos de barras ficaram interativos: toque ou arraste para ver o valor de cada dia ou mês, com animação e vibração leve.
+🔤 Corrigimos títulos com a letra cortada embaixo (g, p, q) nas telas.
+```
+
+### en-US (214 characters)
+```
+Improvements and fixes:
+📊 Bar charts are now interactive: tap or drag to see the value of each day or month, with animation and light haptics.
+🔤 Fixed titles with letters clipped at the bottom (g, p, q) on screens.
+```
+
 ## 1.3.0 · Histórico, a cada N dias, timer e exclusão
 
 ### pt-BR (307 caracteres)
