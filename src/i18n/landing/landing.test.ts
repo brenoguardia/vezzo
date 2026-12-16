@@ -23,6 +23,17 @@ describe("textos da landing", () => {
     expect(en.reward.durations).toEqual(pt.reward.durations);
     expect(en.notes.seed).toHaveLength(pt.notes.seed.length);
     expect(en.days.full).toHaveLength(7);
+    expect(pt.rows.map((r) => r.id)).toEqual([
+      "reminders",
+      "create",
+      "interval",
+      "timer",
+      "reward",
+      "streak",
+      "history",
+      "notes",
+      "theme",
+    ]);
     expect(pt.days.full).toHaveLength(7);
   });
 
@@ -52,6 +63,11 @@ describe("textos da landing", () => {
       expect(copy.reward.daysLeft).toContain("{n}");
       expect(copy.reward.restarted).toContain("{n}");
       expect(copy.reward.doneSub).toContain("{gift}");
+      expect(copy.historyDemo.dayLabel).toContain("{n}");
+      expect(copy.intervalDemo.every).toContain("{n}");
+      expect(copy.intervalDemo.dueIn).toContain("{n}");
+      expect(copy.intervalDemo.late).toContain("{n}");
+      expect(copy.timerDemo.logged).toContain("{n}");
     }
   });
 });

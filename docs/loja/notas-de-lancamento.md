@@ -2,6 +2,26 @@
 
 Campo "O que há de novo" (≤ 500 caracteres por idioma). Mais recente primeiro.
 
+## 1.3.0 · Histórico, a cada N dias, timer e exclusão
+
+### pt-BR (307 caracteres)
+```
+Novidades:
+📅 Histórico de cada hábito: calendário mensal, pontuação, melhor sequência e totais.
+🔁 Frequência "a cada N dias", contada do último feito.
+⏱ Timer de foco nos hábitos em minutos: cronômetro, regressiva e intervalos. Os minutos entram sozinhos.
+🗑 Agora você pode excluir hábitos, com confirmação.
+```
+
+### en-US (305 characters)
+```
+What's new:
+📅 History for each habit: monthly calendar, score, best streak and totals.
+🔁 "Every N days" frequency, counted from the last time you did it.
+⏱ Focus timer on habits measured in minutes: stopwatch, countdown and intervals. Minutes log themselves.
+🗑 You can now delete habits, after confirming.
+```
+
 ## 1.2.0 · Teclado, abertura e acessibilidade
 
 ### pt-BR (402 caracteres)

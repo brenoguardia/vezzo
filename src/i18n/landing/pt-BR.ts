@@ -34,7 +34,7 @@ export const landingPtBR: LandingCopy = {
   steps: {
     title: "Como funciona",
     items: [
-      { title: "Crie seus hábitos", body: "Em poucos toques, com meta e dias da semana." },
+      { title: "Crie seus hábitos", body: "Em poucos toques, com meta e dias da semana ou a cada N dias." },
       { title: "Receba o lembrete", body: "Na hora certa, com ações direto na notificação." },
       { title: "Acompanhe a sequência", body: "Veja o dia, a semana e o histórico evoluírem." },
     ],
@@ -51,6 +51,16 @@ export const landingPtBR: LandingCopy = {
       body: "Escolha emoji, meta e os dias da semana. Do copo d'água ao treino, o ritmo é seu.",
     },
     {
+      id: "interval",
+      title: "No seu ritmo, não só por semana",
+      body: "Regar as plantas, trocar o filtro, fazer a revisão: escolha “a cada N dias”. Fez antes do prazo? O Vezzo recomeça a contagem naquele dia.",
+    },
+    {
+      id: "timer",
+      title: "Cronômetro, regressiva e intervalos",
+      body: "Nos hábitos em minutos, inicie um timer de foco. Ao terminar, os minutos entram sozinhos no hábito, mesmo com o app fechado.",
+    },
+    {
       id: "reward",
       title: "Dê a si mesmo um presente",
       body: "Defina uma meta sem falhas e o presente que você quer ganhar ao cumpri-la. O Vezzo mostra quanto falta e comemora com você.",
@@ -61,8 +71,13 @@ export const landingPtBR: LandingCopy = {
       body: "Conte os dias seguidos, acompanhe o resumo da semana e o histórico das últimas 4 semanas.",
     },
     {
+      id: "history",
+      title: "Calendário e pontuação de cada hábito",
+      body: "Veja mês a mês o que você cumpriu, sua pontuação, a melhor sequência e os totais da semana, do mês e do ano.",
+    },
+    {
       id: "notes",
-      title: "Seu histórico, em linha do tempo",
+      title: "Suas anotações, em linha do tempo",
       body: "Anote como foi o dia em cada hábito e releia tudo depois, do mais recente ao mais antigo.",
     },
     {
@@ -144,6 +159,39 @@ export const landingPtBR: LandingCopy = {
     progress: "{n}/{target}",
     hint: "Toque nos dias da semana e veja a sequência mudar.",
   },
+  historyDemo: {
+    month: "Novembro de 2026",
+    scoreLabel: "pontuação",
+    bestLabel: "melhor sequência",
+    dayLabel: "Dia {n} do mês",
+    hint: "Toque nos dias para marcar ou desmarcar e veja a pontuação mudar.",
+  },
+  intervalDemo: {
+    emoji: "🪴",
+    name: "Regar as plantas",
+    every: "A cada {n} dias",
+    dayLabel: "Dia {n}",
+    dueToday: "Vence hoje",
+    dueIn: "Próximo em {n} dias",
+    dueInOne: "Próximo amanhã",
+    late: "Atrasado há {n} dias",
+    lateOne: "Atrasado há 1 dia",
+    markDone: "Feito hoje",
+    nextDay: "Passar um dia",
+    hint: "Marque antes do prazo e veja a contagem recomeçar a partir daquele dia.",
+  },
+  timerDemo: {
+    ready: "Pronto",
+    focus: "Foco",
+    paused: "Pausado",
+    done: "Concluído",
+    logged: "{n} min registrados no hábito",
+    start: "Começar",
+    pause: "Pausar",
+    resume: "Retomar",
+    reset: "Recomeçar",
+    hint: "Aqui o tempo passa mais rápido, só para você ver o anel esvaziar.",
+  },
   themeDemo: {
     modeLabel: "Aparência",
     modes: { dark: "Escuro", light: "Claro", system: "Sistema" },
@@ -155,6 +203,10 @@ export const landingPtBR: LandingCopy = {
   also: {
     title: "E também",
     items: [
+      {
+        title: "Arquive ou exclua",
+        body: "Pausou um hábito? Arquive. Não quer mais? Exclua, com o histórico, depois de confirmar.",
+      },
       { title: "Funciona offline", body: "Marque sem internet. Tudo sincroniza quando a conexão voltar." },
       { title: "Para qualquer tela", body: "Layout de duas colunas em iPad e dobráveis." },
       { title: "Português e inglês", body: "O app acompanha o idioma do seu celular." },
