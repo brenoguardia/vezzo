@@ -90,6 +90,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           color: "#b9d94c",
         },
       ],
+      [
+        "expo-build-properties",
+        {
+          android: {
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
+          },
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
