@@ -223,6 +223,16 @@ describe("Skeleton em vez de tela vazia ou 'não encontrado'", () => {
     mockParams = {};
   });
 
+  it("o detalhe leva ao histórico do hábito", async () => {
+    const id = "7".repeat(24);
+    mockParams = { id };
+    useHabitsStore.getState().hydrate([habit(id)], []);
+    await render(<HabitDetail />);
+    await fireEvent.press(screen.getByRole("button", { name: /Ver histórico/ }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/habit/[id]/history", params: { id } });
+    mockParams = {};
+  });
+
   it("Sequência mostra skeleton na primeira carga", async () => {
     useHydrationStore.setState({ status: "loading" });
     await render(<Streak />);

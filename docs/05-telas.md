@@ -43,6 +43,13 @@ Título "Seu progresso" 800/28. Seletor Semana / Mês / Ano (cartão raio 16, pa
 ## 7. Detalhe do hábito
 Cabeçalho "‹ Voltar" e "Editar". Emoji tile 56 + nome 800/28 + meta 500/13 `mute`. Cartão de progresso (raio 28, padding 22): "1,8 / 2,5 L" 800/44, barra 10 com `acc`, botões rápidos "+ 250 ml" (fundo `line`) e "+ 500 ml" (`acc`). "Últimas 4 semanas": grade 7×4 de quadrados (raio 8) em `acc` com opacidade por dia (1 cumprido, 0,6 parcial, 0,3 quase, 0,15 não feito). Cartões "Sequência" e "Lembretes".
 
+## 7b. Histórico do hábito (fora do design)
+Rota `habit/[id]/history`, aberta pelo card "Ver histórico" do detalhe. Referência de mercado: calendário mensal e estatísticas por hábito. Duas abas (`SegmentedControl`):
+- **Calendário**: setas de mês (não passa do mês de criação nem do mês atual), semanas de segunda a domingo e cada dia como feito (preenchido), não feito (contorno `danger`), pulado (tracejado) ou hoje pendente (contorno `acc`). Rodapé com legenda e "N dias cumpridos neste mês". Cada dia tem rótulo de acessibilidade ("12 de dezembro de 2026, feito").
+- **Estatísticas**: pontuação do hábito (0–100, anel), sequência atual e melhor, contagem de dias (feitos, não feitos, pulados, taxa), totais registrados da semana, mês, ano e do histórico (só hábitos numéricos) e gráfico dia a dia do mês.
+
+Regras em `src/shared/habit-history.ts`: a pontuação é a média ponderada da conclusão dos dias agendados dos últimos 180 dias, com meia-vida de 14 dias agendados (dias recentes pesam mais); pulados ficam fora e hoje só conta se já foi cumprido. Os dados vêm de uma chamada `GET /v1/logs` (até 400 dias, teto da API) mesclada com o store, onde o aparelho vence. Sem rede, a tela mostra o que está no aparelho com um aviso e "Tentar de novo".
+
 ## 8. Criar e editar hábito
 Barra: "Cancelar", "Novo hábito", "Salvar" (`acc`). Campos: Nome; **Emoji**: grade de 10 pré-selecionados (tile 46, raio 14; selecionado com contorno 2 `acc`) e tile tracejado "+" que abre o teclado de emojis do sistema (usar `TextInput` oculto com foco e validar um único emoji com `isSingleEmoji`); Frequência (7 pílulas); Meta e Lembrete lado a lado; switch "Ações rápidas na notificação" (46×28). Emojis pré-selecionados: 📖 💧 🏃 🧘 🥗 😴 ✍️ 🎯 💰 🌿. Ao escolher uma atividade pré-definida, nome, emoji, meta e dias vêm preenchidos.
 

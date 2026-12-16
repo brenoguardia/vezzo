@@ -159,6 +159,24 @@ export function HabitDetailView({ id }: { id: string | undefined }) {
         ))}
       </View>
 
+      <Card
+        radius={20}
+        padding={16}
+        onPress={() => router.push({ pathname: "/habit/[id]/history", params: { id: habit.id } })}
+        accessibilityLabel={`${t("history.viewTitle")}. ${t("history.viewSub")}`}
+        style={styles.historyLink}
+      >
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">{t("history.viewTitle")}</Text>
+          <Text variant="caption" tone="mute">
+            {t("history.viewSub")}
+          </Text>
+        </View>
+        <Text tone="mute" accessibilityElementsHidden importantForAccessibility="no">
+          ›
+        </Text>
+      </Card>
+
       <View style={styles.quick}>
         <Card radius={20} padding={16} style={styles.flex}>
           <Text variant="caption" tone="mute">
@@ -193,4 +211,5 @@ const styles = StyleSheet.create({
   grid: { gap: 6 },
   gridRow: { flexDirection: "row", gap: 6 },
   cell: { flex: 1, aspectRatio: 1, borderRadius: 8 },
+  historyLink: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: layout.minTouch },
 });
