@@ -2,6 +2,24 @@
 
 Campo "O que há de novo" (≤ 500 caracteres por idioma). Mais recente primeiro.
 
+## 1.4.0 · Timer ao vivo e exclusão em lote
+
+### pt-BR (328 caracteres)
+```
+Novidades:
+⏱️ No Android, o timer agora aparece fora do app, na tela de bloqueio e na barra de status, com contagem e barra de progresso.
+🗑️ Exclua vários hábitos de uma vez: toque em Selecionar, marque e confirme.
+🔧 Corrigimos um timer que ficava preso depois de excluir o hábito e uma tela em branco ao entrar e sair da conta.
+```
+
+### en-US (312 characters)
+```
+What's new:
+⏱️ On Android, the timer now shows outside the app, on the lock screen and in the status bar, with a countdown and a progress bar.
+🗑️ Delete several habits at once: tap Select, check them and confirm.
+🔧 Fixed a timer that got stuck after deleting its habit and a blank screen when signing in and out.
+```
+
 ## 1.3.1 · Gráficos interativos
 
 ### pt-BR (221 caracteres)
