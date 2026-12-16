@@ -26,6 +26,8 @@ interface SyncState {
   failed: boolean;
   /** Substitui item pendente do mesmo hábito+data: só o último estado importa. */
   enqueue: (item: LogUpsert) => void;
+  /** Descarta os itens pendentes dos hábitos excluídos (o servidor os rejeitaria). */
+  dropHabits: (habitIds: string[]) => void;
   /** Envia a fila em lotes. `true` se terminou sem erro. */
   flush: () => Promise<boolean>;
   clear: () => void;
@@ -59,6 +61,10 @@ export const useSyncStore = create<SyncState>()(
           queue: [...s.queue.filter((q) => !(q.habitId === item.habitId && q.date === item.date)), item],
         }));
         schedule(DEBOUNCE_MS);
+      },
+      dropHabits: (habitIds) => {
+        const gone = new Set(habitIds);
+        set((s) => ({ queue: s.queue.filter((q) => !gone.has(q.habitId)) }));
       },
       flush: () => {
         if (flushing) return flushing;

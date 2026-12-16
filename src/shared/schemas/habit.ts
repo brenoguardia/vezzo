@@ -48,6 +48,11 @@ export const habitDeleteQuery = z.object({
     .transform((v) => v === "true"),
 });
 
+/** Exclusão definitiva de vários hábitos (hábito, histórico e anotações). */
+export const habitBulkDelete = z.object({ ids: z.array(objectId).min(1).max(100) });
+export type HabitBulkDelete = z.infer<typeof habitBulkDelete>;
+export const habitBulkDeleteResult = z.object({ deleted: z.array(objectId) });
+
 export const habitDto = z.object({
   id: objectId,
   templateId: objectId.nullable(),

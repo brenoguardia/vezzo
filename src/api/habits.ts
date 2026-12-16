@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiFetch } from "@/api/client";
-import { type HabitCreate, type HabitDto, habitDto, type RewardInput } from "@/shared/schemas";
+import { type HabitCreate, type HabitDto, habitBulkDeleteResult, habitDto, type RewardInput } from "@/shared/schemas";
 
 export type HabitPatchInput = Partial<Omit<HabitCreate, "templateSlug" | "reward">> & {
   archived?: boolean;
@@ -22,3 +22,12 @@ export async function deleteHabit(id: string, hard = false): Promise<void> {
 
 /** Volta um hábito arquivado para a lista de ativos. */
 export const unarchiveHabit = (id: string): Promise<HabitDto> => patchHabit(id, { archived: false });
+
+/** Exclui de vez vários hábitos (com histórico e anotações). Devolve os ids que o servidor excluiu. */
+export async function deleteHabits(ids: string[]): Promise<string[]> {
+  const { deleted } = await apiFetch("/v1/habits/bulk-delete", habitBulkDeleteResult, {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
+  return deleted;
+}

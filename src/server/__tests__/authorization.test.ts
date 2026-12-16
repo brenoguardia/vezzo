@@ -6,6 +6,7 @@ import { POST as addNote, GET as listNotes } from "@/app/api/v1/habits/[id]/note
 import { POST as claimReward } from "@/app/api/v1/habits/[id]/reward/claim+api";
 import { GET as getReward } from "@/app/api/v1/habits/[id]/reward+api";
 import { PATCH as editHabit, DELETE as removeHabit } from "@/app/api/v1/habits/[id]+api";
+import { POST as bulkDeleteHabits } from "@/app/api/v1/habits/bulk-delete+api";
 import { POST as createHabit, GET as listHabits } from "@/app/api/v1/habits/index+api";
 import { POST as batchLogs } from "@/app/api/v1/logs/batch+api";
 import { GET as listLogs, PUT as putLog } from "@/app/api/v1/logs/index+api";
@@ -37,6 +38,7 @@ describe("sem sessão, toda rota /v1 responde 401", () => {
     ["POST habits", createHabit, "POST", "/api/v1/habits"],
     ["PATCH habit", editHabit, "PATCH", `/api/v1/habits/${id}`],
     ["DELETE habit", removeHabit, "DELETE", `/api/v1/habits/${id}`],
+    ["POST habits/bulk-delete", bulkDeleteHabits, "POST", "/api/v1/habits/bulk-delete"],
     ["GET reward", getReward, "GET", `/api/v1/habits/${id}/reward`],
     ["POST reward/claim", claimReward, "POST", `/api/v1/habits/${id}/reward/claim`],
     ["GET notes", listNotes, "GET", `/api/v1/habits/${id}/notes`],
@@ -85,6 +87,19 @@ describe("isolamento entre usuários", () => {
     }
     expect((await db.habit.findUnique({ where: { id: habit.id } }))?.archivedAt ?? null).toBeNull();
     expect(await db.habitLog.count()).toBe(1);
+  });
+  it("B não exclui em lote os hábitos de A e não descobre que existem", async () => {
+    const habit = await seedHabit(USER_A);
+    await db.habitLog.create({ data: { habitId: habit.id, userId: USER_A, date: "2026-11-05" } });
+    await db.habitNote.create({ data: { habitId: habit.id, userId: USER_A, date: "2026-11-05", text: "nota" } });
+    const res = await bulkDeleteHabits(
+      req("/x", { user: USER_B, method: "POST", body: { ids: [habit.id, "0000000000000000000000bb"] } }),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ deleted: [] });
+    expect(await db.habit.count()).toBe(1);
+    expect(await db.habitLog.count()).toBe(1);
+    expect(await db.habitNote.count()).toBe(1);
   });
   it("B não registra progresso no hábito de A", async () => {
     const habit = await seedHabit(USER_A);
