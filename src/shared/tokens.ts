@@ -87,10 +87,14 @@ export interface TextStyleToken {
   textTransform?: "uppercase";
 }
 
-const title = (size: number, spacing: number): TextStyleToken => ({
+/**
+ * `leading` é a razão entre entrelinha e corpo. Números e marca ficam justos (1,1); títulos com texto livre
+ * usam 1,35, senão o Android recorta o descendente de "g", "p" e "y" na última linha (Manrope ExtraBold).
+ */
+const title = (size: number, spacing: number, leading = 1.1): TextStyleToken => ({
   fontFamily: fontFamily.extrabold,
   fontSize: size,
-  lineHeight: Math.round(size * 1.1),
+  lineHeight: Math.round(size * leading),
   letterSpacing: spacing,
 });
 const body = (family: string, size: number): TextStyleToken => ({
@@ -104,9 +108,9 @@ export const typography = {
   streak: title(96, -4),
   brand: title(44, -1.5),
   display: title(40, -1),
-  onboardingTitle: title(36, -1.2),
-  authTitle: title(32, -1),
-  screenTitle: title(28, -0.8),
+  onboardingTitle: title(36, -1.2, 1.35),
+  authTitle: title(32, -1, 1.35),
+  screenTitle: title(28, -0.8, 1.35),
   sectionTitle: { ...title(18, 0), lineHeight: 25 },
   bodyStrong: body(fontFamily.bold, 16),
   bodyMedium: body(fontFamily.semibold, 15),
