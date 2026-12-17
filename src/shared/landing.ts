@@ -8,13 +8,18 @@ export const STORE_LINKS: {
 };
 
 /**
- * Vídeo promocional (YouTube, "não listado" serve) por idioma. `null` esconde o botão "Assistir ao vídeo" da página
- * de vendas. O mesmo link vai no Play Console (Presença na loja → Vídeo promocional). Veja `video/README.md`.
+ * Vídeo promocional (YouTube, "não listado" serve) por idioma. `null` esconde a seção do vídeo na página de vendas. O mesmo link vai no Play Console (Presença na loja → Vídeo promocional). Veja `video/README.md`.
  */
 export const PROMO_VIDEO: { "pt-BR": string | null; en: string | null } = {
   "pt-BR": "https://youtu.be/J9c1iCFjjko",
   en: "https://youtu.be/KaBbPWZsmaU",
 };
+
+/** Extrai o id de um link do YouTube (`youtu.be/ID`, `watch?v=ID` ou `embed/ID`); `null` se não for válido. */
+export function youtubeId(url: string): string | null {
+  const m = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})(?![\w-])/);
+  return m ? m[1] : null;
+}
 
 /** URL pública do site (landing, Termos e Privacidade). */
 export const SITE_URL = process.env.EXPO_PUBLIC_API_URL || "https://app.vezzo.cloud";

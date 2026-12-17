@@ -3,7 +3,7 @@ import { landingEn } from "./en";
 import { landingPtBR } from "./pt-BR";
 import type { LandingCopy } from "./types";
 
-export type { LandingAlso, LandingCopy, LandingDemoHabit, LandingPreset, LandingRow, LandingStep, Week } from "./types";
+export type { LandingCopy, LandingDemoHabit, LandingPreset, LandingRow, Week } from "./types";
 
 const copies: Record<Locale, LandingCopy> = { "pt-BR": landingPtBR, en: landingEn };
 
