@@ -41,7 +41,7 @@ export function StoreBadge({ icon, caption, store, url, soonLabel, testID }: Pro
         { backgroundColor: theme.card, borderColor: theme.line, opacity: available ? (pressed ? 0.85 : 1) : 0.7 },
       ]}
     >
-      <Svg width={26} height={26} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no">
+      <Svg width={26} height={26} viewBox="0 0 24 24" aria-hidden>
         <Path d={ICONS[icon]} fill={theme.ink} />
       </Svg>
       <View>

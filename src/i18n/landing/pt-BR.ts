@@ -6,6 +6,54 @@ export const landingPtBR: LandingCopy = {
     title: "Rotina simples, todo dia.",
     subtitle:
       "Crie hábitos, receba lembretes na hora certa e acompanhe sua sequência. Marque como feito direto na notificação.",
+    price: "Pague uma vez. Sem anúncios, sem assinatura.",
+    cta: "Ver no Google Play",
+  },
+  promise: {
+    items: [
+      { title: "Pague uma vez", body: "Uma compra na loja e o app é seu. Sem mensalidade." },
+      { title: "Sem anúncios", body: "Nada disputa a sua atenção. Só você e os seus hábitos." },
+      { title: "Seus dados são seus", body: "Sem rastreamento entre apps, e você exclui a conta quando quiser." },
+    ],
+  },
+  try: {
+    title: "Marque um hábito agora",
+    body: "Um toque e o anel enche, a sequência cresce. As demos desta página funcionam como o app de verdade.",
+  },
+  explorer: {
+    title: "Tudo o que cabe num hábito",
+    subtitle: "Escolha uma função e veja como ela funciona.",
+    label: "Funções do Vezzo",
+  },
+  faq: {
+    title: "Perguntas frequentes",
+    items: [
+      {
+        q: "Preciso pagar de novo ou assinar?",
+        a: "Não. Você paga uma vez na loja e usa sem mensalidade e sem anúncios.",
+      },
+      {
+        q: "Funciona sem internet?",
+        a: "Funciona. Marque seus hábitos offline e tudo sincroniza quando a conexão voltar.",
+      },
+      {
+        q: "Em quais aparelhos posso usar?",
+        a: "O Vezzo está no Google Play, para Android. A versão para iPhone ainda não foi lançada.",
+      },
+      {
+        q: "O timer ao vivo funciona em qualquer Android?",
+        a: "O timer funciona em todos os aparelhos. A atualização ao vivo na tela de bloqueio depende da versão do Android.",
+      },
+      {
+        q: "Posso apagar meus dados?",
+        a: "Pode, a qualquer momento: exclua a conta dentro do app ou pela página de exclusão de conta.",
+      },
+    ],
+  },
+  video: {
+    title: "Veja o Vezzo em ação",
+    play: "Assistir ao vídeo",
+    open: "Abrir o vídeo no YouTube",
   },
   demo: {
     greeting: "Hoje",
@@ -30,14 +78,6 @@ export const landingPtBR: LandingCopy = {
     appStoreLabel: "Baixar na",
     playStoreLabel: "Disponível no",
     soon: "Em breve",
-  },
-  steps: {
-    title: "Como funciona",
-    items: [
-      { title: "Crie seus hábitos", body: "Em poucos toques, com meta e dias da semana ou a cada N dias." },
-      { title: "Receba o lembrete", body: "Na hora certa, com ações direto na notificação." },
-      { title: "Acompanhe a sequência", body: "Veja o dia, a semana e o histórico evoluírem." },
-    ],
   },
   rows: [
     {
@@ -246,18 +286,6 @@ export const landingPtBR: LandingCopy = {
     accentLabel: "Cor de destaque {n}",
     hint: "Isto muda a página inteira, como no app.",
   },
-  also: {
-    title: "E também",
-    items: [
-      {
-        title: "Arquive ou exclua",
-        body: "Pausou um hábito? Arquive. Não quer mais? Exclua, com o histórico, depois de confirmar.",
-      },
-      { title: "Funciona offline", body: "Marque sem internet. Tudo sincroniza quando a conexão voltar." },
-      { title: "Para qualquer tela", body: "Layout de duas colunas em iPad e dobráveis." },
-      { title: "Português e inglês", body: "O app acompanha o idioma do seu celular." },
-    ],
-  },
   privacy: {
     title: "Seus hábitos são só seus",
     body: "O Vezzo foi feito para ajudar, não para vigiar. Você controla os seus dados e pode excluir a conta quando quiser.",
@@ -266,7 +294,7 @@ export const landingPtBR: LandingCopy = {
   },
   cta: {
     title: "Comece hoje a sua sequência",
-    subtitle: "Grátis, em português e inglês, para iPhone e Android.",
+    subtitle: "Pague uma vez, sem anúncios e sem assinatura. Em português e inglês.",
   },
   footer: {
     privacy: "Privacidade",

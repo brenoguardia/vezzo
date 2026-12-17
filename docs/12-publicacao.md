@@ -35,6 +35,24 @@ Lista do que falta fazer fora do código. O que depende de conta, domínio ou de
 7. **Exclusão em lote** (`08-exclusao-em-lote` / `08-bulk-delete`): `vezzo-development://habits`, tocar Selecionar (a lista sobe, pois o botão Novo hábito some), marcar Beber água, Treinar e Registrar gastos (1ª, 3ª e 5ª linhas), rolar até o fim para o botão Excluir (3) ficar livre da barra de abas e capturar **sem confirmar**; depois Cancelar.
 8. A tela Progresso ficou fora das capturas porque o percentual de semana e mês contava os dias futuros no denominador (66% e "-34% vs semana passada" numa sexta com tudo feito). A regra foi corrigida (conta só até hoje); a tela já pode entrar numa próxima rodada de capturas.
 
+## Vídeo promocional (Google Play e página de vendas)
+
+O app é pago, então a ficha precisa convencer antes da compra. O vídeo (50 s, 1920×1080, sem narração, pt-BR e en) mostra
+o app real (gravações do emulador) com legendas animadas e a mensagem "pague uma vez, sem anúncios, sem assinatura".
+Fica em `video/` (projeto isolado com Remotion; veja `video/README.md` para renderizar e regravar as cenas).
+
+- **Gerar:** `cd video && bun install && bunx remotion render src/index.ts promo-pt-BR out/vezzo-promo-pt-BR.mp4` (e
+  `promo-en`). Os MP4 e as gravações não vão para o Git.
+- **Play Console:** a Play só aceita **link do YouTube**. Suba o MP4 no YouTube como "não listado" e cole a URL em
+  *Presença na loja → Listagem principal da loja → Vídeo promocional*. O vídeo não tem trilha: no YouTube Studio
+  (*Editor → Áudio*) dá para adicionar uma faixa livre de direitos da Biblioteca de Áudio.
+- **Página de vendas:** preencha `PROMO_VIDEO` em `src/shared/landing.ts` (uma URL por idioma). Com URL, o vídeo
+  aparece em destaque no topo da página (no lugar da demo "Hoje", que desce para logo abaixo); sem URL, some. Ela começa como um cartão com botão de
+  play e só carrega o player (`youtube-nocookie.com`) depois do toque, então a página não puxa scripts nem cookies do
+  YouTube enquanto ninguém assiste. Fora da web, o botão abre o YouTube.
+- **O que o vídeo não promete:** sem preço (varia por região) e sem Now Bar da Samsung (nunca validada em aparelho
+  real; o texto diz "atualização ao vivo no Android").
+
 ## Questionários de privacidade das lojas (rascunho de respostas)
 | Dado | Coleta | Vinculado ao usuário | Finalidade |
 |---|---|---|---|

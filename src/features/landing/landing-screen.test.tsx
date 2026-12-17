@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { i18n } from "@/i18n";
-import { STORE_LINKS } from "@/shared/landing";
+import { PROMO_VIDEO, STORE_LINKS } from "@/shared/landing";
 import { ACCENTS, DEFAULT_ACCENT } from "@/shared/tokens";
 import { useThemeStore } from "@/store/theme";
 import { LandingScreen } from "./LandingScreen";
@@ -16,6 +16,11 @@ jest.mock("expo-router", () => {
   };
 });
 
+/** Escolhe uma função no explorador (cada demo só aparece depois de escolhida). */
+async function openTab(id: string) {
+  await fireEvent.press(screen.getByTestId(`tab-${id}`));
+}
+
 describe("LandingScreen", () => {
   beforeEach(() => {
     i18n.locale = "pt-BR";
@@ -23,13 +28,15 @@ describe("LandingScreen", () => {
   afterEach(() => {
     STORE_LINKS.appStore = null;
     STORE_LINKS.playStore = null;
+    PROMO_VIDEO["pt-BR"] = null;
+    PROMO_VIDEO.en = null;
     jest.restoreAllMocks();
   });
 
   it("apresenta o app em pt-BR com título, funções e rodapé legal", async () => {
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: /Rotina simples/ })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Veja a sequência crescer" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Veja a sequência crescer" })).toBeTruthy();
     expect(screen.getByText("Termos de Uso")).toBeTruthy();
     expect(screen.getByText("Excluir conta")).toBeTruthy();
   });
@@ -38,7 +45,7 @@ describe("LandingScreen", () => {
     i18n.locale = "en";
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: /Simple routine/ })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Works offline" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Pay once" })).toBeTruthy();
   });
 
   it("a demo do Hoje reage ao toque: anel, mensagem e sequência", async () => {
@@ -57,6 +64,7 @@ describe("LandingScreen", () => {
 
   it("escolher uma cor de destaque troca o tema da página", async () => {
     await render(<LandingScreen />);
+    await openTab("theme");
     await fireEvent.press(screen.getByRole("radio", { name: "Cor de destaque 3" }));
     expect(useThemeStore.getState().accent).toBe(ACCENTS[2]);
     expect(screen.getByRole("radio", { name: "Cor de destaque 3" }).props.accessibilityState).toMatchObject({
@@ -99,6 +107,7 @@ describe("LandingScreen", () => {
 
   it("sequência: marcar e desmarcar dias muda o número, a mensagem e as conquistas", async () => {
     await render(<LandingScreen />);
+    await openTab("streak");
     expect(screen.getByTestId("streak-number").props.children).toBe(12);
     expect(screen.getByText("12/15")).toBeTruthy();
     await fireEvent.press(screen.getByRole("checkbox", { name: "Quinta" }));
@@ -112,13 +121,14 @@ describe("LandingScreen", () => {
 
   it("sequência: dias depois de hoje não podem ser marcados", async () => {
     await render(<LandingScreen />);
+    await openTab("streak");
     expect(screen.getByRole("checkbox", { name: "Sexta" }).props.accessibilityState).toMatchObject({ disabled: true });
   });
 
   it("apresenta o presente por meta e as anotações como funções", async () => {
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: "Dê a si mesmo um presente" })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Suas anotações, em linha do tempo" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Suas anotações, em linha do tempo" })).toBeTruthy();
   });
 
   it("presente: concluir o dia avança, perder um dia recomeça e cumprir permite resgatar", async () => {
@@ -149,6 +159,7 @@ describe("LandingScreen", () => {
 
   it("anotações: escrever e salvar põe a anotação no topo da linha do tempo", async () => {
     await render(<LandingScreen />);
+    await openTab("notes");
     expect(screen.getByText("Meditei logo cedo e o dia rendeu mais.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Salvar anotação" }).props.accessibilityState.disabled).toBe(true);
     const todayLabels = screen.getAllByText("Hoje").length;
@@ -162,6 +173,7 @@ describe("LandingScreen", () => {
 
   it("anotações: os exemplos acompanham o idioma e mantêm o que a pessoa escreveu", async () => {
     await render(<LandingScreen />);
+    await openTab("notes");
     await fireEvent.changeText(screen.getByLabelText("Anotação"), "Minha anotação");
     await fireEvent.press(screen.getByRole("button", { name: "Salvar anotação" }));
     expect(screen.getByText("Meditei logo cedo e o dia rendeu mais.")).toBeTruthy();
@@ -176,6 +188,7 @@ describe("LandingScreen", () => {
 
   it("tema: o controle de aparência troca o modo da página", async () => {
     await render(<LandingScreen />);
+    await openTab("theme");
     await fireEvent.press(screen.getByRole("radio", { name: "Claro" }));
     expect(useThemeStore.getState().mode).toBe("light");
     await act(async () => {
@@ -185,6 +198,7 @@ describe("LandingScreen", () => {
 
   it("histórico: marcar e desmarcar dias muda a pontuação e a melhor sequência", async () => {
     await render(<LandingScreen />);
+    await openTab("history");
     expect(screen.getByTestId("history-score").props.children).toBe("80%");
     expect(screen.getByTestId("history-best").props.children).toBe(6);
     await fireEvent.press(screen.getByRole("checkbox", { name: "Dia 4 do mês" })); // preenche o buraco
@@ -198,6 +212,7 @@ describe("LandingScreen", () => {
 
   it("a cada N dias: o prazo recomeça a partir do último feito, e o atraso aparece", async () => {
     await render(<LandingScreen />);
+    await openTab("interval");
     expect(screen.getByTestId("interval-status").props.children).toBe("Vence hoje");
     await fireEvent.press(screen.getByRole("button", { name: "Feito hoje" }));
     expect(screen.getByTestId("interval-status").props.children).toBe("Próximo em 3 dias");
@@ -215,6 +230,7 @@ describe("LandingScreen", () => {
   it("timer: começa, pausa, retoma e registra os minutos ao zerar", async () => {
     jest.useFakeTimers();
     await render(<LandingScreen />);
+    await openTab("timer");
     const timer = within(screen.getByTestId("timer-demo"));
     expect(screen.getByTestId("timer-clock").props.children).toBe("25:00");
     await fireEvent.press(timer.getByRole("button", { name: "Começar" }));
@@ -242,7 +258,7 @@ describe("LandingScreen", () => {
   it("apresenta o timer ao vivo e a exclusão em lote como funções", async () => {
     await render(<LandingScreen />);
     expect(screen.getByRole("header", { name: "Seu timer fora do app" })).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Limpe vários hábitos de uma vez" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Limpe vários hábitos de uma vez" })).toBeTruthy();
   });
 
   it("timer ao vivo: o cartão conta, avança a barra, pausa e recomeça", async () => {
@@ -270,6 +286,7 @@ describe("LandingScreen", () => {
 
   it("exclusão em lote: selecionar, marcar, confirmar e restaurar", async () => {
     await render(<LandingScreen />);
+    await openTab("bulk");
     const bulk = within(screen.getByTestId("bulk-demo"));
     expect(bulk.queryByRole("checkbox", { name: "Selecionar Ler" })).toBeNull();
     await fireEvent.press(bulk.getByRole("button", { name: "Selecionar" }));
@@ -317,5 +334,49 @@ describe("LandingScreen", () => {
     expect(badge?.props.accessibilityState).toMatchObject({ disabled: false });
     await fireEvent.press(badge!);
     expect(open).toHaveBeenCalledWith(STORE_LINKS.playStore);
+  });
+  it("esconde a seção do vídeo enquanto não há URL", async () => {
+    await render(<LandingScreen />);
+    expect(screen.queryByTestId("promo-video")).toBeNull();
+  });
+
+  it("mostra o vídeo em destaque e abre o do idioma atual (fora da web)", async () => {
+    PROMO_VIDEO["pt-BR"] = "https://www.youtube.com/watch?v=J9c1iCFjjko";
+    PROMO_VIDEO.en = "https://www.youtube.com/watch?v=KaBbPWZsmaU";
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("promo-video")).toBeTruthy();
+    expect(screen.getByText("Hoje")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("link", { name: "Abrir o vídeo no YouTube" }));
+    expect(open).toHaveBeenCalledWith("https://www.youtube.com/watch?v=J9c1iCFjjko");
+
+    await act(async () => {
+      i18n.locale = "en";
+    });
+    await fireEvent.press(screen.getByRole("link", { name: "Open the video on YouTube" }));
+    expect(open).toHaveBeenLastCalledWith("https://www.youtube.com/watch?v=KaBbPWZsmaU");
+  });
+  it("explorador: escolher outra função troca a demo exibida", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByTestId("tab-create").props.accessibilityState).toEqual({ selected: true });
+    expect(screen.queryByTestId("timer-demo")).toBeNull();
+    await openTab("timer");
+    expect(screen.getByTestId("tab-timer").props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId("tab-create").props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByTestId("timer-demo")).toBeTruthy();
+  });
+
+  it("perguntas frequentes: abre uma resposta por vez", async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByText(/Você paga uma vez na loja/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Funciona sem internet?" }));
+    expect(screen.getByText(/tudo sincroniza quando a conexão voltar/)).toBeTruthy();
+    expect(screen.queryByText(/Você paga uma vez na loja/)).toBeNull();
+  });
+
+  it('deixa claro que o app é pago (sem prometer "grátis")', async () => {
+    await render(<LandingScreen />);
+    expect(screen.getByText("Pague uma vez. Sem anúncios, sem assinatura.")).toBeTruthy();
+    expect(screen.queryByText(/grátis/i)).toBeNull();
   });
 });

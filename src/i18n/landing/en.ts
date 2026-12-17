@@ -6,6 +6,57 @@ export const landingEn: LandingCopy = {
     title: "Simple routine, every day.",
     subtitle:
       "Create habits, get reminders at the right time and follow your streak. Mark things as done right from the notification.",
+    price: "Pay once. No ads, no subscription.",
+    cta: "Get it on Google Play",
+  },
+  promise: {
+    items: [
+      { title: "Pay once", body: "One purchase in the store and the app is yours. No monthly fee." },
+      { title: "No ads", body: "Nothing competes for your attention. Just you and your habits." },
+      {
+        title: "Your data stays yours",
+        body: "No cross-app tracking, and you can delete your account whenever you want.",
+      },
+    ],
+  },
+  try: {
+    title: "Check off a habit now",
+    body: "One tap and the ring fills, the streak grows. The demos on this page work like the real app.",
+  },
+  explorer: {
+    title: "Everything a habit can do",
+    subtitle: "Pick a feature and see how it works.",
+    label: "Vezzo features",
+  },
+  faq: {
+    title: "Frequently asked questions",
+    items: [
+      {
+        q: "Do I pay again or subscribe?",
+        a: "No. You pay once in the store and use it with no monthly fee and no ads.",
+      },
+      {
+        q: "Does it work offline?",
+        a: "Yes. Check off your habits offline and everything syncs when you are back online.",
+      },
+      {
+        q: "Which devices can I use it on?",
+        a: "Vezzo is on Google Play, for Android. The iPhone version has not launched yet.",
+      },
+      {
+        q: "Does the live timer work on any Android?",
+        a: "The timer works on every device. The live update on the lock screen depends on your Android version.",
+      },
+      {
+        q: "Can I delete my data?",
+        a: "Yes, anytime: delete your account in the app or on the account deletion page.",
+      },
+    ],
+  },
+  video: {
+    title: "See Vezzo in action",
+    play: "Watch the video",
+    open: "Open the video on YouTube",
   },
   demo: {
     greeting: "Today",
@@ -30,14 +81,6 @@ export const landingEn: LandingCopy = {
     appStoreLabel: "Download on the",
     playStoreLabel: "Get it on",
     soon: "Coming soon",
-  },
-  steps: {
-    title: "How it works",
-    items: [
-      { title: "Create your habits", body: "In a few taps, with a goal and days of the week or every N days." },
-      { title: "Get the reminder", body: "At the right time, with actions right in the notification." },
-      { title: "Follow your streak", body: "Watch your day, week and history grow." },
-    ],
   },
   rows: [
     {
@@ -246,18 +289,6 @@ export const landingEn: LandingCopy = {
     accentLabel: "Accent color {n}",
     hint: "This changes the whole page, just like in the app.",
   },
-  also: {
-    title: "Also",
-    items: [
-      {
-        title: "Archive or delete",
-        body: "Pausing a habit? Archive it. Done with it? Delete it, history included, after confirming.",
-      },
-      { title: "Works offline", body: "Check things off without internet. Everything syncs when you are back online." },
-      { title: "Built for any screen", body: "Two-column layout on iPad and foldables." },
-      { title: "English and Portuguese", body: "The app follows your phone's language." },
-    ],
-  },
   privacy: {
     title: "Your habits are yours alone",
     body: "Vezzo is built to help, not to watch. You control your data and can delete your account whenever you want.",
@@ -266,7 +297,7 @@ export const landingEn: LandingCopy = {
   },
   cta: {
     title: "Start your streak today",
-    subtitle: "Free, in English and Portuguese, for iPhone and Android.",
+    subtitle: "Pay once. No ads, no subscription. In English and Portuguese.",
   },
   footer: {
     privacy: "Privacy",

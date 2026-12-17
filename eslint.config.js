@@ -4,7 +4,7 @@ const expo = require("eslint-config-expo/flat");
 const serverOnly = ["@prisma/client", "resend", "better-auth"];
 
 module.exports = defineConfig([
-  globalIgnores(["dist/*", ".expo/*", "node_modules/*"]),
+  globalIgnores(["dist/*", ".expo/*", "node_modules/*", "video/**"]),
   expo,
   {
     // Fronteira cliente/servidor (CLAUDE.md regra 5)

@@ -27,16 +27,6 @@ export interface LandingRow {
   body: string;
 }
 
-export interface LandingStep {
-  title: string;
-  body: string;
-}
-
-export interface LandingAlso {
-  title: string;
-  body: string;
-}
-
 export interface LandingPreset {
   emoji: string;
   name: string;
@@ -51,7 +41,12 @@ export type Week = [string, string, string, string, string, string, string];
 
 export interface LandingCopy {
   nav: { language: string; theme: string };
-  hero: { title: string; subtitle: string };
+  hero: { title: string; subtitle: string; price: string; cta: string };
+  promise: { items: { title: string; body: string }[] };
+  try: { title: string; body: string };
+  explorer: { title: string; subtitle: string; label: string };
+  faq: { title: string; items: { q: string; a: string }[] };
+  video: { title: string; play: string; open: string };
   demo: {
     greeting: string;
     name: string;
@@ -66,7 +61,6 @@ export interface LandingCopy {
     habits: LandingDemoHabit[];
   };
   stores: { appStore: string; playStore: string; appStoreLabel: string; playStoreLabel: string; soon: string };
-  steps: { title: string; items: LandingStep[] };
   rows: LandingRow[];
   days: { short: Week; abbr: Week; full: Week };
   reminder: {
@@ -219,7 +213,6 @@ export interface LandingCopy {
     accentLabel: string;
     hint: string;
   };
-  also: { title: string; items: LandingAlso[] };
   privacy: { title: string; body: string; points: string[]; link: string };
   cta: { title: string; subtitle: string };
   footer: { privacy: string; terms: string; deletion: string; contact: string; rights: string };
