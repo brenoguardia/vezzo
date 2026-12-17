@@ -73,6 +73,10 @@ function usePromoVideo(): { url: string; id: string } | null {
  * Vídeo promocional, em destaque no topo. Começa como um cartão com botão de play (nada do YouTube é carregado antes
  * do toque: sem cookies nem rastreamento) e vira o player ao tocar. Fora da web, abre o YouTube.
  */
+/** Player enxuto: sem barra de controles, sem anotações, sem sugestões e sem tela cheia do YouTube. */
+const EMBED_PARAMS =
+  "autoplay=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&playsinline=1";
+
 const VIDEO_POSTER = {
   "pt-BR": require("../../../assets/images/video-thumb-pt-BR.jpg"),
   en: require("../../../assets/images/video-thumb-en.jpg"),
@@ -91,7 +95,7 @@ function PromoVideo({ copy, url, id }: { copy: LandingCopy["video"]; url: string
       {playing && web ? (
         createElement("iframe", {
           title: copy.title,
-          src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`,
+          src: `https://www.youtube-nocookie.com/embed/${id}?${EMBED_PARAMS}`,
           allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
           style: { width: "100%", height: "100%", border: 0 },
         })
