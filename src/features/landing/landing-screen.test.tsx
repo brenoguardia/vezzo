@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import { i18n } from "@/i18n";
-import { STORE_LINKS } from "@/shared/landing";
+import { PROMO_VIDEO, STORE_LINKS } from "@/shared/landing";
 import { ACCENTS, DEFAULT_ACCENT } from "@/shared/tokens";
 import { useThemeStore } from "@/store/theme";
 import { LandingScreen } from "./LandingScreen";
@@ -23,6 +23,8 @@ describe("LandingScreen", () => {
   afterEach(() => {
     STORE_LINKS.appStore = null;
     STORE_LINKS.playStore = null;
+    PROMO_VIDEO["pt-BR"] = null;
+    PROMO_VIDEO.en = null;
     jest.restoreAllMocks();
   });
 
@@ -317,5 +319,24 @@ describe("LandingScreen", () => {
     expect(badge?.props.accessibilityState).toMatchObject({ disabled: false });
     await fireEvent.press(badge!);
     expect(open).toHaveBeenCalledWith(STORE_LINKS.playStore);
+  });
+  it("esconde o botão do vídeo enquanto não há URL", async () => {
+    await render(<LandingScreen />);
+    expect(screen.queryByTestId("watch-video")).toBeNull();
+  });
+
+  it("abre o vídeo promocional do idioma atual", async () => {
+    PROMO_VIDEO["pt-BR"] = "https://www.youtube.com/watch?v=pt";
+    PROMO_VIDEO.en = "https://www.youtube.com/watch?v=en";
+    const open = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    await render(<LandingScreen />);
+    await fireEvent.press(screen.getByRole("link", { name: "Assistir ao vídeo" }));
+    expect(open).toHaveBeenCalledWith("https://www.youtube.com/watch?v=pt");
+
+    await act(async () => {
+      i18n.locale = "en";
+    });
+    await fireEvent.press(screen.getByRole("link", { name: "Watch the video" }));
+    expect(open).toHaveBeenLastCalledWith("https://www.youtube.com/watch?v=en");
   });
 });

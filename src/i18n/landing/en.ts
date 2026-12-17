@@ -6,6 +6,7 @@ export const landingEn: LandingCopy = {
     title: "Simple routine, every day.",
     subtitle:
       "Create habits, get reminders at the right time and follow your streak. Mark things as done right from the notification.",
+    watchVideo: "Watch the video",
   },
   demo: {
     greeting: "Today",
