@@ -12,8 +12,8 @@ export const STORE_LINKS: {
  * de vendas. O mesmo link vai no Play Console (Presença na loja → Vídeo promocional). Veja `video/README.md`.
  */
 export const PROMO_VIDEO: { "pt-BR": string | null; en: string | null } = {
-  "pt-BR": null,
-  en: null,
+  "pt-BR": "https://youtu.be/J9c1iCFjjko",
+  en: "https://youtu.be/KaBbPWZsmaU",
 };
 
 /** URL pública do site (landing, Termos e Privacidade). */
