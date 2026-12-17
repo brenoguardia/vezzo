@@ -46,9 +46,10 @@ Fica em `video/` (projeto isolado com Remotion; veja `video/README.md` para rend
 - **Play Console:** a Play só aceita **link do YouTube**. Suba o MP4 no YouTube como "não listado" e cole a URL em
   *Presença na loja → Listagem principal da loja → Vídeo promocional*. O vídeo não tem trilha: no YouTube Studio
   (*Editor → Áudio*) dá para adicionar uma faixa livre de direitos da Biblioteca de Áudio.
-- **Página de vendas:** preencha `PROMO_VIDEO` em `src/shared/landing.ts` (uma URL por idioma). Com URL, o botão
-  "Assistir ao vídeo" aparece no topo; sem URL, some. É só um link (não há iframe), então a página não carrega
-  scripts nem cookies do YouTube.
+- **Página de vendas:** preencha `PROMO_VIDEO` em `src/shared/landing.ts` (uma URL por idioma). Com URL, o vídeo
+  aparece em destaque no topo da página (no lugar da demo "Hoje", que desce para logo abaixo); sem URL, some. Ela começa como um cartão com botão de
+  play e só carrega o player (`youtube-nocookie.com`) depois do toque, então a página não puxa scripts nem cookies do
+  YouTube enquanto ninguém assiste. Fora da web, o botão abre o YouTube.
 - **O que o vídeo não promete:** sem preço (varia por região) e sem Now Bar da Samsung (nunca validada em aparelho
   real; o texto diz "atualização ao vivo no Android").
 

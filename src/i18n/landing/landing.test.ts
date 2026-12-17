@@ -12,10 +12,10 @@ function strings(value: unknown): string[] {
 }
 
 describe("textos da landing", () => {
-  it("pt-BR e en têm as mesmas listas (funções, passos, pontos, hábitos da demo)", () => {
+  it("pt-BR e en têm as mesmas listas (funções, promessas, perguntas, pontos, hábitos da demo)", () => {
     expect(en.rows.map((r) => r.id)).toEqual(pt.rows.map((r) => r.id));
-    expect(en.steps.items).toHaveLength(pt.steps.items.length);
-    expect(en.also.items).toHaveLength(pt.also.items.length);
+    expect(en.promise.items).toHaveLength(pt.promise.items.length);
+    expect(en.faq.items).toHaveLength(pt.faq.items.length);
     expect(en.privacy.points).toHaveLength(pt.privacy.points.length);
     expect(en.demo.habits).toHaveLength(pt.demo.habits.length);
     expect(en.create.presets).toHaveLength(pt.create.presets.length);
