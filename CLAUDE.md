@@ -2,19 +2,8 @@
 
 App de hábitos. Leia `README.md` e `docs/` antes de implementar. A referência visual é `design/Vezzo Habit App.dc.html` e as capturas em `screenshots/` (HTML apenas para consulta).
 
-## Stack
-React Native + Expo (SDK mais recente) com **Expo Router full stack**: telas em `src/app/` e API em `src/app/api/**/+api.ts`. React Hook Form, Zustand, Zod, Better Auth (+ `@better-auth/expo`), Prisma 6 + MongoDB, Resend, `expo-notifications`. Projeto único, sem monorepo e sem servidor separado.
-
-## Estrutura
-```
-src/app/             telas (Expo Router) e rotas de API (src/app/api/**/+api.ts)
-src/shared/          schemas Zod, tipos, constantes, stats (importável por cliente e servidor)
-src/server/          SOMENTE servidor: prisma, auth, resend, helpers de rota
-src/...              cliente: api, auth, components, features, i18n, store, lib
-prisma/              schema.prisma e seed
-modules/             módulos nativos locais (Expo Modules API); hoje só `vezzo-live` (timer ao vivo no Android)
-video/               vídeo promocional (Remotion), projeto isolado com `package.json` e `bun.lock` próprios; fora do app, do ESLint e do `tsc` raiz
-```
+## Arquitetura
+Projeto único, sem monorepo e sem servidor separado; API em `src/app/api/**/+api.ts`.
 
 ## Regras
 1. TypeScript estrito. Sem `any`. Sem `// @ts-ignore`.
@@ -34,7 +23,6 @@ video/               vídeo promocional (Remotion), projeto isolado com `package
 ## Formatação e lint
 - **Biome** (`biome.json`) formata (2 espaços, aspas duplas, 120 colunas) e organiza imports. Não use Prettier. O linter do Biome fica desligado: regras de lint são do **ESLint** (`eslint-config-expo`, React Compiler e a fronteira cliente/servidor, regra 5).
 - `bun run format` aplica; `bun run lint` roda ESLint e `biome ci` (falha se algo estiver fora do padrão). Markdown, `docs/`, `assets/` e `design/` ficam fora do Biome.
-- No VS Code, instale a extensão `biomejs.biome` (já recomendada em `.vscode/extensions.json`).
 
 ## Módulos nativos locais (`modules/`)
 - Cada módulo é autolinkado pela pasta (`expo-module.config.json`). Código nativo em Kotlin/Swift, wrapper TypeScript no-op nas plataformas sem implementação, e importado só pelo cliente.
@@ -49,20 +37,8 @@ Use **somente Bun** (`bun.lock` é o lockfile; não gerar `package-lock.json`, `
 - Prisma: `bunx prisma ...`. Configure `"postinstall": "prisma generate"` no `package.json`.
 - EAS Build reconhece `bun.lock` e instala com Bun. Use a versão do Bun fixada em `package.json` (`"packageManager": "bun@<versão>"`) e em `eas.json` se necessário.
 
-## Comandos esperados
-```
-bun install
-bunx prisma generate
-bunx prisma db push
-bunx prisma db seed
-bunx expo start            # app + rotas de API em desenvolvimento
-bunx expo start --dev-client
-bunx expo prebuild --platform android   # após mudar modules/ ou o manifest; depois bunx expo run:android
-bun run typecheck
-bun run test
-bun run lint               # ESLint (expo lint) + checagem do Biome
-bun run format             # Biome: formata e organiza imports (rode antes de commitar)
-```
+## Antes de commitar
+Rode `bun run format`.
 
 ## Variáveis de ambiente (nunca commitar; `.env` local, segredos no host)
 Servidor: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `APPLE_APP_BUNDLE_IDENTIFIER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `EXPO_ACCESS_TOKEN`.
