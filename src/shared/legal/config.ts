@@ -33,7 +33,7 @@ export const LEGAL_CONFIG: LegalConfig = {
   minAge: 13,
   deletionDays: 30,
   responseDays: 15,
-  updatedAt: "2026-11-13",
+  updatedAt: "2026-12-31",
 };
 
 /** Campos obrigatórios ainda sem valor. */

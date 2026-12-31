@@ -119,7 +119,6 @@ export const legalEn: LegalBuilder = (c) => {
             "Preferences: language, time zone, accent color and theme mode.",
             "Push notification token and platform (iOS or Android), to deliver your reminders.",
             "Technical session data: IP address and device or browser type, recorded when you sign in, to keep your account secure.",
-            "Crash diagnostics: error reports with device model, system and app version, without your name, email or habit content.",
           ],
           outro: [
             "We do not collect location, contacts, photos or advertising identifiers. We do not sell your data, show ads or track you across apps or websites.",
@@ -131,7 +130,7 @@ export const legalEn: LegalBuilder = (c) => {
             "Provide the service: create your account, sync habits and records, and calculate streaks and summaries (performance of a contract, art. 7, V).",
             "Send the reminders and notifications you set up (consent, art. 7, I, which you can withdraw in your device settings).",
             "Send account emails such as email confirmation and password reset (performance of a contract).",
-            "Keep the app stable and secure: crash diagnostics and abuse protection (legitimate interest, art. 7, IX).",
+            "Keep the app secure: abuse protection (legitimate interest, art. 7, IX).",
             "Comply with legal obligations or respond to authority orders (art. 7, II).",
           ],
           outro: ["We do not make automated decisions that produce effects on you."],
@@ -146,7 +145,6 @@ export const legalEn: LegalBuilder = (c) => {
             "Database: MongoDB Atlas.",
             "Account emails: Resend.",
             "Push notification delivery: Expo Push Service, which forwards to Apple (APNs) and Google (FCM).",
-            "Crash reporting: Sentry.",
             "Social sign-in, if you choose it: Apple and Google.",
           ],
         },
@@ -243,7 +241,7 @@ export const legalEn: LegalBuilder = (c) => {
         {
           heading: "4. What may be kept",
           paragraphs: [
-            `Database backups may contain your data for up to ${c.deletionDays} days after deletion, until they are overwritten. Crash reports contain no personal data and are not linked to your account. We only keep anything longer when the law requires it.`,
+            `Database backups may contain your data for up to ${c.deletionDays} days after deletion, until they are overwritten. We only keep anything longer when the law requires it.`,
           ],
         },
         {

@@ -23,7 +23,7 @@ Vezzo é um app de hábitos feito para ser rápido: você escolhe o que quer man
 • Veja a sequência de dias seguidos e o resumo da semana. Em cada hábito, abra o calendário mensal com pontuação, melhor sequência e totais da semana, do mês e do ano.
 • Arquive hábitos que pausou ou exclua de vez, com confirmação. Selecione vários e exclua de uma só vez.
 • Personalize com 7 cores de destaque e modo claro, escuro ou automático.
-• Use no iPhone, no iPad e em dobráveis, com layout em duas colunas quando há espaço.
+• Use no iPhone e em dobráveis, com layout em duas colunas quando há espaço.
 • Seus registros ficam salvos no aparelho e sincronizam quando a conexão volta.
 
 **Privacidade**

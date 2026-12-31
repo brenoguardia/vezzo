@@ -23,7 +23,7 @@ Vezzo is a habit app built to be quick: pick what you want to keep, set the day'
 • See your streak and the weekly summary. On each habit, open the monthly calendar with score, best streak and totals for the week, month and year.
 • Archive habits you paused or delete them for good, after confirming. Select several and delete them all at once.
 • Make it yours with 7 accent colors and light, dark or automatic mode.
-• Works on iPhone, iPad and foldables, with a two-column layout when there is room.
+• Works on iPhone and foldables, with a two-column layout when there is room.
 • Your entries are saved on the device and sync when the connection returns.
 
 **Privacy**

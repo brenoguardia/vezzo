@@ -120,7 +120,6 @@ export const legalPtBR: LegalBuilder = (c) => {
             "Preferências: idioma, fuso horário, cor de destaque e modo de tema.",
             "Token de notificação push e plataforma (iOS ou Android), para enviar seus lembretes.",
             "Dados técnicos da sessão: endereço IP e tipo de aparelho ou navegador, registrados quando você entra, para manter sua conta segura.",
-            "Diagnóstico de falhas: relatórios de erro com modelo do aparelho, versão do sistema e do app, sem seu nome, e-mail nem o conteúdo dos hábitos.",
           ],
           outro: [
             "Não coletamos localização, contatos, fotos nem identificadores de publicidade. Não vendemos seus dados, não exibimos anúncios e não fazemos rastreamento entre apps ou sites.",
@@ -132,7 +131,7 @@ export const legalPtBR: LegalBuilder = (c) => {
             "Prestar o serviço: criar sua conta, sincronizar hábitos e registros e calcular sequência e resumos (execução de contrato, art. 7º, V).",
             "Enviar lembretes e notificações que você configurou (consentimento, art. 7º, I, que você pode revogar nos Ajustes do aparelho).",
             "Enviar e-mails da conta, como confirmação de e-mail e redefinição de senha (execução de contrato).",
-            "Manter o app estável e seguro: diagnóstico de falhas e proteção contra abuso (legítimo interesse, art. 7º, IX).",
+            "Manter o app seguro: proteção contra abuso (legítimo interesse, art. 7º, IX).",
             "Cumprir obrigações legais ou responder a ordens de autoridades (art. 7º, II).",
           ],
           outro: ["Não tomamos decisões automatizadas que produzam efeitos sobre você."],
@@ -147,7 +146,6 @@ export const legalPtBR: LegalBuilder = (c) => {
             "Banco de dados: MongoDB Atlas.",
             "Envio de e-mails da conta: Resend.",
             "Entrega de notificações push: Expo Push Service, que repassa à Apple (APNs) e ao Google (FCM).",
-            "Relatório de falhas: Sentry.",
             "Login social, se você escolher: Apple e Google.",
           ],
         },
@@ -244,7 +242,7 @@ export const legalPtBR: LegalBuilder = (c) => {
         {
           heading: "4. O que pode ser mantido",
           paragraphs: [
-            `Cópias de segurança do banco de dados podem conter seus dados por até ${c.deletionDays} dias depois da exclusão, até serem sobrescritas. Os relatórios de falhas não têm dados pessoais e não são ligados à sua conta. Só guardamos por mais tempo o que a lei exigir.`,
+            `Cópias de segurança do banco de dados podem conter seus dados por até ${c.deletionDays} dias depois da exclusão, até serem sobrescritas. Só guardamos por mais tempo o que a lei exigir.`,
           ],
         },
         {
