@@ -4,7 +4,7 @@ export const STORE_LINKS: {
   playStore: string | null;
 } = {
   appStore: null,
-  playStore: "https://play.google.com/apps/testing/com.itbuilder.vezzo",
+  playStore: "https://play.google.com/store/apps/details?id=com.itbuilder.vezzo",
 };
 
 /**
@@ -20,6 +20,12 @@ export function youtubeId(url: string): string | null {
   const m = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})(?![\w-])/);
   return m ? m[1] : null;
 }
+
+/** Site da IT Builder, que criou o app, no idioma da página. */
+export const MAKER_URL: { "pt-BR": string; en: string } = {
+  "pt-BR": "https://itbuilder.com.br/pt-BR",
+  en: "https://itbuilder.com.br/en-US",
+};
 
 /** URL pública do site (landing, Termos e Privacidade). */
 export const SITE_URL = process.env.EXPO_PUBLIC_API_URL || "https://app.vezzo.cloud";

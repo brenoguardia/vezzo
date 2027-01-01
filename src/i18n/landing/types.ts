@@ -215,5 +215,5 @@ export interface LandingCopy {
   };
   privacy: { title: string; body: string; points: string[]; link: string };
   cta: { title: string; subtitle: string };
-  footer: { privacy: string; terms: string; deletion: string; contact: string; rights: string };
+  footer: { privacy: string; terms: string; deletion: string; contact: string; rights: string; madeBy: string };
 }
