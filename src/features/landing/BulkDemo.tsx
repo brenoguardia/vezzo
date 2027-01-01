@@ -40,7 +40,7 @@ export function BulkDemo({ copy }: { copy: LandingCopy["bulkDemo"] }) {
   return (
     <DemoShell hint={copy.hint} testID="bulk-demo">
       <View style={styles.titleRow}>
-        <Text variant="bodyStrong" accessibilityRole="header">
+        <Text variant="bodyStrong" accessibilityRole="header" aria-level={3}>
           {copy.title}
         </Text>
         {visible.length > 0 ? (

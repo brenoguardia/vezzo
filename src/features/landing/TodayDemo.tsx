@@ -56,7 +56,7 @@ export function TodayDemo({ copy }: { copy: LandingCopy["demo"] }) {
         </View>
       </View>
 
-      <Text variant="sectionTitle" accessibilityRole="header">
+      <Text variant="sectionTitle" accessibilityRole="header" aria-level={3}>
         {copy.habitsTitle}
       </Text>
       <View style={styles.list}>
