@@ -23,4 +23,5 @@ Na web só ficam acessíveis a landing (`/`), `/privacy`, `/terms`, `/account-de
 
 - A landing fica em `src/features/landing`, com textos em `src/i18n/landing`. Todas as seções são demos interativas feitas com os componentes reais do app (`Ring`, `EmojiTile`, `DayPills`, `Stepper`, `SegmentedControl`); não há capturas de tela.
 - Os selos de loja mostram "Em breve" até `STORE_LINKS` (`src/shared/landing.ts`) receber as URLs da App Store e do Google Play.
-- `src/app/+html.tsx` define os metadados e precisa renderizar `headNodes` e `bodyNodes` (sem isso os scripts do bundle somem e a página fica em branco). `public/` entrega `og.png` e `robots.txt`.
+- Título, descrição, canônica e Open Graph de cada página ficam em `src/shared/seo.ts` e saem no HTML pelo `generateMetadata` da rota. O preço dos dados estruturados também está lá: mudou no Google Play, atualize. Página pública nova entra em `seo.ts` e em `public/sitemap.xml`.
+- `src/app/+html.tsx` inclui os dados estruturados do app e precisa renderizar `headNodes` e `bodyNodes` (sem isso os scripts do bundle somem e a página fica em branco). `public/` entrega `og.png`, `robots.txt` e `sitemap.xml`.

@@ -45,7 +45,7 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
       {doc.intro ? <Paragraph text={doc.intro} /> : null}
       {doc.sections.map((section) => (
         <View key={section.heading} style={styles.section}>
-          <Text variant="sectionTitle" accessibilityRole="header">
+          <Text variant="sectionTitle" accessibilityRole="header" aria-level={2}>
             {section.heading}
           </Text>
           {section.paragraphs?.map((paragraph) => (

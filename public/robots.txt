@@ -4,3 +4,5 @@ Allow: /privacy
 Allow: /terms
 Allow: /account-deletion
 Disallow: /api/
+
+Sitemap: https://app.vezzo.cloud/sitemap.xml
