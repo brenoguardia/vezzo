@@ -97,6 +97,9 @@ describe("Histórico do hábito", () => {
     mockFetchLogs.mockResolvedValue([done(old)]);
     useHabitsStore.getState().hydrate([habit()], []);
     await render(<HabitHistory />);
+    // Nos dias 1 a 3, o registro cai no mês anterior ao exibido.
+    if (old.slice(0, 7) !== today.slice(0, 7))
+      await fireEvent.press(screen.getByRole("button", { name: "Mês anterior" }));
     await waitFor(() => expect(screen.getByLabelText(`${formatLongDate(old, "pt-BR")}, feito`)).toBeTruthy());
   });
 
