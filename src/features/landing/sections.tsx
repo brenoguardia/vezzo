@@ -6,7 +6,7 @@ import { Text } from "@/components/ui";
 import type { LandingCopy, LandingRow } from "@/i18n/landing";
 import { useLocale } from "@/i18n/useLocale";
 import { useTheme } from "@/lib/useTheme";
-import { PROMO_VIDEO, STORE_LINKS, youtubeId } from "@/shared/landing";
+import { MAKER_URL, PROMO_VIDEO, STORE_LINKS, youtubeId } from "@/shared/landing";
 import { LEGAL_CONFIG } from "@/shared/legal/config";
 import { fontFamily, layout, palettes, radius } from "@/shared/tokens";
 import { BulkDemo } from "./BulkDemo";
@@ -412,6 +412,7 @@ export function FinalCta({ copy, stores }: { copy: LandingCopy["cta"]; stores: L
 
 export function Footer({ copy }: { copy: LandingCopy["footer"] }) {
   const theme = useTheme();
+  const locale = useLocale();
   const year = new Date().getFullYear();
   const email = LEGAL_CONFIG.contactEmail;
   return (
@@ -450,6 +451,13 @@ export function Footer({ copy }: { copy: LandingCopy["footer"] }) {
               </Text>
             </Pressable>
           ) : null}
+          <Link href={MAKER_URL[locale]} asChild>
+            <Pressable accessibilityRole="link" style={styles.linkBox}>
+              <Text variant="bodyMedium" tone="mute">
+                {copy.madeBy}
+              </Text>
+            </Pressable>
+          </Link>
         </View>
         <Text variant="caption" tone="mute">
           © {year} Vezzo · {LEGAL_CONFIG.controllerName ?? "Vezzo"}. {copy.rights}

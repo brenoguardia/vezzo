@@ -21,5 +21,11 @@ export function youtubeId(url: string): string | null {
   return m ? m[1] : null;
 }
 
+/** Site da IT Builder, que criou o app, no idioma da página. */
+export const MAKER_URL: { "pt-BR": string; en: string } = {
+  "pt-BR": "https://itbuilder.com.br/pt-BR",
+  en: "https://itbuilder.com.br/en-US",
+};
+
 /** URL pública do site (landing, Termos e Privacidade). */
 export const SITE_URL = process.env.EXPO_PUBLIC_API_URL || "https://app.vezzo.cloud";

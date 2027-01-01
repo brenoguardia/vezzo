@@ -41,6 +41,18 @@ describe("LandingScreen", () => {
     expect(screen.getByText("Excluir conta")).toBeTruthy();
   });
 
+  it("rodapé leva ao site da IT Builder no idioma da página", async () => {
+    const view = await render(<LandingScreen />);
+    expect(screen.getByText("Criado pela IT Builder")).toBeTruthy();
+    expect(screen.getByHintText("https://itbuilder.com.br/pt-BR")).toBeTruthy();
+    await view.unmount();
+
+    i18n.locale = "en";
+    await render(<LandingScreen />);
+    expect(screen.getByText("Made by IT Builder")).toBeTruthy();
+    expect(screen.getByHintText("https://itbuilder.com.br/en-US")).toBeTruthy();
+  });
+
   it("renderiza em inglês quando o idioma é en", async () => {
     i18n.locale = "en";
     await render(<LandingScreen />);

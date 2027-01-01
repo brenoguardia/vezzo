@@ -305,5 +305,6 @@ export const landingEn: LandingCopy = {
     deletion: "Delete account",
     contact: "Contact",
     rights: "All rights reserved.",
+    madeBy: "Made by IT Builder",
   },
 };

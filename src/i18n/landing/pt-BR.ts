@@ -302,5 +302,6 @@ export const landingPtBR: LandingCopy = {
     deletion: "Excluir conta",
     contact: "Contato",
     rights: "Todos os direitos reservados.",
+    madeBy: "Criado pela IT Builder",
   },
 };
