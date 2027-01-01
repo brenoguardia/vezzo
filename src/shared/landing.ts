@@ -4,7 +4,7 @@ export const STORE_LINKS: {
   playStore: string | null;
 } = {
   appStore: null,
-  playStore: "https://play.google.com/apps/testing/com.itbuilder.vezzo",
+  playStore: "https://play.google.com/store/apps/details?id=com.itbuilder.vezzo",
 };
 
 /**
